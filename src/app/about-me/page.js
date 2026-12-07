@@ -9,7 +9,7 @@ import { revealViewport } from "@/lib/reveal";
 
 const skills = [
   { category: "Frontend", items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "HTML/CSS"] },
-  { category: "Backend", items: ["Node.js", "Express", "Python", "REST APIs", "GraphQL"] },
+  { category: "Backend", items: ["Node.js", "Express", "Payload CMS", "Python", "REST APIs", "GraphQL"] },
   { category: "Database", items: ["PostgreSQL", "MongoDB", "Redis", "Prisma"] },
   { category: "Tools", items: ["Git", "Docker", "AWS", "CI/CD", "Figma"] },
 ];
