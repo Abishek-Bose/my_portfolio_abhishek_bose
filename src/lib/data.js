@@ -74,8 +74,9 @@ export const projects = [
     title: "369 Turf CRM",
     description:
       "Venue-management CRM for Trif Sports Academy: slot board, bookings, payments, deposits and stock, with PIN sign-in for owners, partners and staff.",
-    url: "https://app.369turf.bizotictech.com/",
-    // Staff names on the sign-in screen are blurred in this screenshot.
+    // No link: the live app opens on a sign-in screen that lists the client's
+    // staff by name. Those names are blurred in this screenshot.
+    url: null,
     image: "/images/projects/369-turf.webp",
     imagePosition: "center",
   },
@@ -153,7 +154,8 @@ export const experience = [
         detail:
           "A venue-management CRM for Trif Sports Academy. It has a slot board, bookings, payments, deposits and stock, with PIN sign-in for owners, partners and staff.",
         tech: ["Next.js", "React", "Tailwind CSS", "Vercel"],
-        url: "https://app.369turf.bizotictech.com/",
+        // No link, for the same reason as the 369 Turf card above.
+        url: null,
       },
       {
         name: "Bizotic One",
