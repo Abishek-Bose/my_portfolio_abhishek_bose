@@ -26,7 +26,9 @@ const robotoFlex = Roboto_Flex({
 });
 
 export const metadata = {
-  metadataBase: new URL("https://abhishek.dev"),
+  // The live origin: social images and og:url resolve against it, so a link
+  // preview fetches its image from here. Change it if a custom domain is added.
+  metadataBase: new URL("https://my-portfolio-abhishek-bose.vercel.app"),
   // Subpages set their own title; the template appends the brand.
   title: {
     default: "Abhishek | Full Stack Developer",
@@ -47,7 +49,7 @@ export const metadata = {
     title: "Abhishek | Full Stack Developer",
     description:
       "Full Stack Developer passionate about building scalable web applications and solving real-world problems.",
-    url: "https://abhishek.dev",
+    url: "/",
     siteName: "Abhishek Portfolio",
     type: "website",
   },
@@ -69,9 +71,11 @@ export default function RootLayout({ children }) {
       // instant-scroll-on-navigation without losing smooth in-page anchors.
       data-scroll-behavior="smooth"
       className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${robotoFlex.variable} antialiased`}
+      // Extensions inject attributes before React hydrates: QuillBot on <html>,
+      // Grammarly on <body>. This silences that one-level attribute mismatch
+      // only; mismatches deeper in the tree are still reported.
+      suppressHydrationWarning
     >
-      {/* Extensions like Grammarly inject attributes on <body> before React
-          hydrates; this silences that one-level attribute mismatch only. */}
       <body className="bg-ink text-white min-h-screen" suppressHydrationWarning>
         <ClientProviders>
           <CustomCursor />
