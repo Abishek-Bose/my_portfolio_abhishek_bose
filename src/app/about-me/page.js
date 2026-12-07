@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { siteConfig } from "@/lib/data";
+import { siteConfig, experience } from "@/lib/data";
 import Footer from "@/components/Footer";
 import SectionReveal from "@/components/SectionReveal";
 import SkillIcon from "@/components/SkillIcon";
@@ -12,50 +12,6 @@ const skills = [
   { category: "Backend", items: ["Node.js", "Express", "Python", "REST APIs", "GraphQL"] },
   { category: "Database", items: ["PostgreSQL", "MongoDB", "Redis", "Prisma"] },
   { category: "Tools", items: ["Git", "Docker", "AWS", "CI/CD", "Figma"] },
-];
-
-const experience = [
-  {
-    role: "Full Stack Developer",
-    company: "Bizotic Technologies",
-    companyUrl: "http://bizotictech.com/",
-    period: "Feb 2026 \u2014 Present",
-    description:
-      "Leading full-stack development for enterprise-grade web applications, architecting scalable solutions, and driving product delivery for diverse clients.",
-    projects: [
-      {
-        name: "Bizotic Supervision",
-        detail: "Built from scratch \u2014 a comprehensive business registration and compliance services platform.",
-        tech: ["Next.js", "React", "Tailwind CSS", "Node.js"],
-        url: "https://www.bizoticsupervision.in/",
-      },
-      {
-        name: "Enterprise CRM System",
-        detail: "Currently developing a role-based CRM with 19 database models, 37 API routes, 29 pages, and 4 dashboards (Admin, BDM, Leader, Member). Features include task & team management, billing, Cloudinary file uploads, real-time notifications, revenue analytics, and CSV/PDF export.",
-        tech: ["Next.js 16", "React 19", "Prisma 7", "Tailwind CSS 4", "JWT Auth", "Recharts", "Cloudinary", "Nodemailer"],
-      },
-    ],
-  },
-  {
-    role: "Freelance Web Developer",
-    company: "Self-Employed",
-    period: "Sep 2024 \u2014 Jan 2026",
-    description:
-      "Delivered end-to-end web solutions for multiple clients, handling everything from architecture and design to deployment and maintenance.",
-    projects: [
-      {
-        name: "Inkosathi",
-        detail: "Built from scratch \u2014 a complete client website with modern UI and responsive design.",
-        tech: ["Next.js", "React", "Tailwind CSS"],
-        url: "https://www.inkosathi.com/",
-      },
-      {
-        name: "Student-Teacher-Parent Management System",
-        detail: "A full-stack management platform for educational institutions with role-based access, attendance tracking, and reporting.",
-        tech: ["React", "Python", "PostgreSQL", "AWS S3", "REST API"],
-      },
-    ],
-  },
 ];
 
 const containerVariants = {
@@ -70,6 +26,20 @@ const itemVariants = {
   hidden: { opacity: 0, y: 30 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
 };
+
+// The period and the role header share one reveal so the date never shows next to an empty column.
+const roleReveal = {
+  initial: { opacity: 0, y: 30 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: revealViewport(0.2),
+  transition: { duration: 0.5 },
+};
+
+// Non-breaking spaces keep each item whole ("Tailwind CSS 4", "AWS S3") and keep the slash
+// at the end of a line, so a long list only wraps between items.
+function techLine(tech) {
+  return tech.map((item) => item.replaceAll(" ", "\u00a0")).join("\u00a0/ ");
+}
 
 export default function AboutMe() {
   return (
@@ -148,78 +118,76 @@ export default function AboutMe() {
           </SectionReveal>
 
           <div className="space-y-0">
-            {experience.map((exp, index) => (
-              <motion.div
+            {experience.map((exp) => (
+              <div
                 key={exp.role + exp.company}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={revealViewport(0.2)}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
                 className="border-t border-border py-8 md:py-10 flex flex-col md:flex-row gap-4 md:gap-12"
               >
-                <span className="text-accent-muted text-sm font-mono md:w-40 shrink-0">
+                {/* self-start: a stretched flex item would be as tall as the whole role and wait for 20% of it to show. */}
+                <motion.span
+                  {...roleReveal}
+                  className="text-accent-muted text-sm font-mono md:w-40 shrink-0 self-start"
+                >
                   {exp.period}
-                </span>
-                <div>
-                  <h3 className="text-xl font-semibold">{exp.role}</h3>
-                  {exp.companyUrl ? (
-                    <a
-                      href={exp.companyUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-accent text-sm mt-1 inline-block hover:underline"
-                    >
-                      {exp.company}
-                    </a>
-                  ) : (
-                    <p className="text-accent-muted text-sm mt-1">{exp.company}</p>
-                  )}
-                  <p className="text-accent-muted text-sm mt-3 leading-relaxed">
-                    {exp.description}
-                  </p>
+                </motion.span>
+                <div className="min-w-0 flex-1">
+                  {/* The header gets its own reveal. A reveal on the whole role would wait for part of a very tall block to be visible. */}
+                  <motion.div {...roleReveal}>
+                    <h3 className="text-xl font-semibold">{exp.role}</h3>
+                    {exp.companyUrl ? (
+                      <a
+                        href={exp.companyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-accent text-sm mt-1 inline-block hover:underline"
+                      >
+                        {exp.company}
+                      </a>
+                    ) : (
+                      <p className="text-accent-muted text-sm mt-1">{exp.company}</p>
+                    )}
+                    <p className="text-accent-muted text-sm mt-3 leading-relaxed">
+                      {exp.description}
+                    </p>
+                  </motion.div>
 
-                  {/* Project cards */}
-                  {exp.projects && (
-                    <div className="mt-6 space-y-5">
-                      {exp.projects.map((project) => (
-                        <div
-                          key={project.name}
-                          className="border border-border rounded-lg p-4 bg-dark-tertiary/50 hover:border-accent/20 transition-colors"
-                        >
-                          <div className="flex items-center justify-between mb-2">
-                            <h4 className="text-sm font-semibold text-white">
-                              {project.name}
-                            </h4>
-                            {project.url && (
-                              <a
-                                href={project.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-accent text-xs hover:underline"
-                              >
-                                {"View \u2197"}
-                              </a>
-                            )}
-                          </div>
-                          <p className="text-accent-muted text-xs leading-relaxed mb-3">
-                            {project.detail}
-                          </p>
-                          <div className="flex flex-wrap gap-2">
-                            {project.tech.map((t) => (
-                              <span
-                                key={t}
-                                className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-accent/20 text-accent"
-                              >
-                                {t}
-                              </span>
-                            ))}
-                          </div>
+                  {/* Plain list with thin rules. Each row reveals on its own, so no stretch of the page stays blank.
+                      Two columns only from lg: at md the period column leaves each column about 210px wide. */}
+                  <ul className="mt-8 grid grid-cols-1 lg:grid-cols-2 lg:gap-x-10">
+                    {exp.projects.map((project) => (
+                      <motion.li
+                        key={project.name}
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={revealViewport(0.2)}
+                        transition={{ duration: 0.4 }}
+                        className="border-t border-border py-5 min-w-0"
+                      >
+                        <div className="flex items-baseline justify-between gap-4">
+                          <h4 className="font-medium text-white">{project.name}</h4>
+                          {project.url && (
+                            <a
+                              href={project.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Visit ${project.name} (opens in a new tab)`}
+                              className="text-accent-muted text-sm shrink-0 transition-colors hover:text-accent"
+                            >
+                              [Visit &#8599;]
+                            </a>
+                          )}
                         </div>
-                      ))}
-                    </div>
-                  )}
+                        <p className="text-accent-muted text-sm leading-relaxed mt-2">
+                          {project.detail}
+                        </p>
+                        <p className="font-mono uppercase text-xs tracking-wider text-accent-muted mt-3 leading-relaxed">
+                          {techLine(project.tech)}
+                        </p>
+                      </motion.li>
+                    ))}
+                  </ul>
                 </div>
-              </motion.div>
+              </div>
             ))}
             <div className="border-t border-border" />
           </div>

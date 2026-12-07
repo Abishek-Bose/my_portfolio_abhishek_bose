@@ -131,5 +131,113 @@ export const projects = [
   },
 ];
 
+// Newest role first. Shown on the About Me page; every project here was built solo.
+export const experience = [
+  {
+    role: "Full Stack Developer",
+    company: "Bizotic Technologies",
+    companyUrl: "https://www.bizotictech.com/",
+    period: "Feb 2026 – Present",
+    description:
+      "I design, build and ship the company's client websites and in-house CRMs on my own, from the first screen to deployment.",
+    projects: [
+      {
+        name: "Enterprise CRM System",
+        detail:
+          "A role-based CRM, still in progress: 19 database models, 37 API routes, 29 pages and 4 dashboards (Admin, BDM, Leader, Member). It covers tasks, teams, billing, file uploads, real-time notifications, revenue analytics and CSV/PDF export.",
+        tech: ["Next.js 16", "React 19", "Prisma 7", "Tailwind CSS 4", "JWT Auth", "Recharts", "Cloudinary", "Nodemailer"],
+        url: null,
+      },
+      {
+        name: "369 Turf CRM",
+        detail:
+          "A venue-management CRM for Trif Sports Academy. It has a slot board, bookings, payments, deposits and stock, with PIN sign-in for owners, partners and staff.",
+        tech: ["Next.js", "React", "Tailwind CSS", "Vercel"],
+        url: "https://app.369turf.bizotictech.com/",
+      },
+      {
+        name: "Bizotic One",
+        detail:
+          "A practice-management app for CA, CS, CMA and tax firms. GST filings, invoicing, client CRM, tasks and team management live in one workspace.",
+        tech: ["Next.js", "React", "Tailwind CSS", "Vercel"],
+        url: "https://www.bizoticone.in/",
+      },
+      {
+        name: "Bizotic Supervision",
+        detail:
+          "A business registration and compliance platform: incorporation, licences, GST and tax filing, and government registrations.",
+        tech: ["Next.js", "React", "Tailwind CSS", "Node.js"],
+        url: "https://www.bizoticsupervision.in/",
+      },
+      {
+        name: "Royal City India",
+        detail:
+          "A platform for buying and selling residential and commercial plots, with verified listings, site-visit booking and a CRM for the sales team.",
+        tech: ["Next.js", "React", "Tailwind CSS", "Vercel"],
+        url: "https://www.royalcityindia.com/",
+      },
+      {
+        name: "Sakrat Infra",
+        detail:
+          "A website for a tech-led real-estate brokerage that onboards brokers and owners. It has property listings, saved properties, enquiries and property posting.",
+        tech: ["Next.js", "React", "Tailwind CSS", "Vercel"],
+        url: "https://www.sakratinfra.in/",
+      },
+      {
+        name: "Utkarsh Velocity",
+        detail:
+          "A website and customer portal for an Indian electric-scooter brand, with the full model line-up, a savings calculator and test-ride booking.",
+        tech: ["Next.js", "React", "Tailwind CSS", "Vercel"],
+        url: "https://www.utkarshvelocity.com/",
+      },
+      {
+        name: "BlueGrid Innovations",
+        detail:
+          "An online store for toys and kids' clothing, with search, wishlist, cart, cash on delivery and order tracking.",
+        tech: ["Next.js", "React", "Vercel"],
+        url: "https://www.bluegridinnovations.com/",
+      },
+      {
+        name: "Bizotic Technologies",
+        detail:
+          "The company's own website and client portal: service showcases, pricing, portfolio and consultation booking.",
+        tech: ["Next.js", "React", "Tailwind CSS", "Vercel"],
+        url: "https://www.bizotictech.com/",
+      },
+    ],
+  },
+  {
+    role: "Freelance Web Developer",
+    company: "Self-Employed",
+    companyUrl: null,
+    // Runs to Oct 2026 because QBox Sciences was a side project alongside Bizotic.
+    period: "Sep 2024 – Oct 2026",
+    description: "Websites and web apps for my own clients, built and launched solo.",
+    projects: [
+      {
+        name: "QBox Sciences",
+        detail:
+          "A website for a pharmaceutical company, covering its science-led approach, guideline-driven therapeutic portfolio, scientific portals, resources and contact.",
+        tech: ["Next.js", "React", "Tailwind CSS", "Vercel"],
+        url: "https://www.qboxsciences.in/",
+      },
+      {
+        name: "Inkosathi",
+        detail:
+          "A website for a Korea-focused education and travel company: Korean-language courses, study and work consultancy, tours and Korean products.",
+        tech: ["Next.js", "React", "Tailwind CSS"],
+        url: "https://www.inkosathi.com/",
+      },
+      {
+        name: "Student-Teacher-Parent Management System",
+        detail:
+          "A management platform for schools, with role-based access, attendance tracking and reporting.",
+        tech: ["React", "Python", "PostgreSQL", "AWS S3", "REST API"],
+        url: null,
+      },
+    ],
+  },
+];
+
 export const marqueeText =
   "GREAT PRODUCTS ARE MADE WHEN STRATEGY + PRECISION WORKS TOGETHER";
