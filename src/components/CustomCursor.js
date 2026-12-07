@@ -21,7 +21,13 @@ const DEFAULT_OFFSETS = [
 ];
 
 export default function CustomCursor() {
-  const { cursorType, targetElementRef, magneticElementsRef } = useCursor();
+  const {
+    cursorType,
+    setCursorType,
+    setCursorTarget,
+    targetElementRef,
+    magneticElementsRef,
+  } = useCursor();
   const containerRef = useRef(null);
   const cornerRefs = useRef([null, null, null, null]);
   const dotRef = useRef(null);
@@ -133,7 +139,14 @@ export default function CustomCursor() {
       containerPos.current.y += (targetY - containerPos.current.y) * 0.15;
 
       // --- Determine if on target ---
-      const el = targetElementRef?.current;
+      let el = targetElementRef?.current;
+      // A link that unmounts on navigation never fires mouseleave; its 0x0 rect
+      // would pin the corners top-left on the next page, so let go of it.
+      if (el && !el.isConnected) {
+        el = null;
+        setCursorTarget(null);
+        setCursorType("default");
+      }
       const type = cursorTypeRef.current;
       const isOnTarget = el && type !== "default" && type !== "text";
 
@@ -239,7 +252,13 @@ export default function CustomCursor() {
       window.removeEventListener("mouseup", handleMouseUp);
       if (rafId.current) cancelAnimationFrame(rafId.current);
     };
-  }, [isMobile, magneticElementsRef, targetElementRef]);
+  }, [
+    isMobile,
+    magneticElementsRef,
+    targetElementRef,
+    setCursorTarget,
+    setCursorType,
+  ]);
 
   if (isMobile) return null;
 
