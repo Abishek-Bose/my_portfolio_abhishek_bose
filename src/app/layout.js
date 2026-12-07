@@ -27,8 +27,9 @@ const robotoFlex = Roboto_Flex({
 
 export const metadata = {
   // The live origin: social images and og:url resolve against it, so a link
-  // preview fetches its image from here. Change it if a custom domain is added.
-  metadataBase: new URL("https://my-portfolio-abhishek-bose.vercel.app"),
+  // preview fetches its image from here. abishekbose.in is the primary domain
+  // in Vercel (www redirects to it); keep the two in step if that ever changes.
+  metadataBase: new URL("https://abishekbose.in"),
   // Subpages set their own title; the template appends the brand.
   title: {
     default: "Abhishek | Full Stack Developer",
