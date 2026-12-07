@@ -4,69 +4,74 @@ import Link from "next/link";
 import { siteConfig } from "@/lib/data";
 import { useCursorHover, useMagnetic } from "@/lib/CursorContext";
 
+const linkClass =
+  "relative group text-sm text-[#5f6368] hover:text-ink active:text-ink transition-colors";
+const underline =
+  "absolute -bottom-1 left-0 h-px w-full bg-brand-deep origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300";
+
 export default function Footer() {
   const linkHover = useCursorHover("link");
   const talkRef = useMagnetic(0.3);
 
   return (
-    <footer className="border-t border-border py-12 px-6 md:px-12">
-      <div className="max-w-5xl mx-auto">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 mb-12">
-          <Link
-            href="/"
-            className="text-3xl md:text-4xl font-bold tracking-tight hover:text-accent-muted transition-colors"
-            {...linkHover}
-          >
-            {siteConfig.fullName}
-          </Link>
+    <footer className="bg-[#f2f3ee] text-ink">
+      <div className="max-w-7xl mx-auto px-6 md:px-12 py-12 md:py-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <Link
+          href="/"
+          className="text-2xl md:text-3xl font-medium uppercase tracking-tight text-ink hover:text-brand-deep transition-colors"
+          {...linkHover}
+        >
+          {siteConfig.fullName}
+        </Link>
 
-          <div className="flex items-center gap-6">
-            <a
-              href={siteConfig.socials.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-              className="relative group text-accent-muted hover:text-white active:text-white transition-colors text-sm"
-              {...linkHover}
-            >
-              [LINKEDIN]
-              <span className="absolute -bottom-1 left-0 h-px bg-accent origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
-            </a>
-            <a
-              href={siteConfig.socials.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-              className="relative group text-accent-muted hover:text-white active:text-white transition-colors text-sm"
-              {...linkHover}
-            >
-              [GITHUB]
-              <span className="absolute -bottom-1 left-0 h-px bg-accent origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
-            </a>
-            <a
-              href={siteConfig.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="relative group text-accent-muted hover:text-white active:text-white transition-colors text-sm"
-              {...linkHover}
-            >
-              [RESUME]
-              <span className="absolute -bottom-1 left-0 h-px bg-accent origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
-            </a>
-          </div>
-        </div>
-
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-accent-muted text-sm">
-          <p>&copy; {new Date().getFullYear()}</p>
+        <div className="flex flex-wrap items-center gap-6">
           <a
-            ref={talkRef}
-            href="#contact"
-            className="text-accent hover:text-accent/70 active:text-accent/70 transition-colors text-sm font-medium"
+            href={siteConfig.socials.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+            className={linkClass}
             {...linkHover}
           >
-            {"[Let's Talk \u2192]"}
+            [LINKEDIN]
+            <span className={underline} />
           </a>
+          <a
+            href={siteConfig.socials.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            className={linkClass}
+            {...linkHover}
+          >
+            [GITHUB]
+            <span className={underline} />
+          </a>
+          <a
+            href={siteConfig.resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={linkClass}
+            {...linkHover}
+          >
+            [RESUME]
+            <span className={underline} />
+          </a>
+          {/* "/#contact" (not "#contact") so it also works from /about-me and /play. */}
+          <Link
+            ref={talkRef}
+            href="/#contact"
+            className={linkClass}
+            {...linkHover}
+          >
+            {"[LET'S TALK]"}
+            <span className={underline} />
+          </Link>
         </div>
+
+        <p className="text-2xl md:text-3xl font-medium">
+          &copy; {new Date().getFullYear()}
+        </p>
       </div>
     </footer>
   );

@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState, useEffect, useCallback } from "react";
+import { useRef, useEffect } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { siteConfig } from "@/lib/data";
 import { useCursorHover } from "@/lib/CursorContext";
+import TextPressure from "./TextPressure";
 import { useIsMobile, useMediaQuery } from "@/lib/useMediaQuery";
 
 // The Spline runtime is a ~1.9MB WebGL bundle that touches `window` on import,
@@ -32,9 +33,7 @@ const itemVariants = {
 
 export default function HeroSection() {
   const sectionRef = useRef(null);
-  const nameRef = useRef(null);
   const spotlightRef = useRef(null);
-  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
   const isMobile = useIsMobile();
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const linkHover = useCursorHover("link");
@@ -52,59 +51,32 @@ export default function HeroSection() {
   const scrollParallaxY = useTransform(scrollYProgress, [0, 1], [0, -80]);
   const scrollOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
-  // Desktop: mouse tracking
-  const handleMouseMove = useCallback((e) => {
-    if (!sectionRef.current) return;
-    const rect = sectionRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    setMouseOffset({ x, y });
-
-    if (spotlightRef.current) {
-      const localX = e.clientX - rect.left;
-      const localY = e.clientY - rect.top;
-      spotlightRef.current.style.background = `radial-gradient(600px circle at ${localX}px ${localY}px, rgba(87,193,34,0.05), transparent 70%)`;
-    }
-  }, []);
-
-  const handleMouseLeave = useCallback(() => {
-    setMouseOffset({ x: 0, y: 0 });
-    if (spotlightRef.current) {
-      spotlightRef.current.style.background = "transparent";
-    }
-  }, []);
-
-  // Desktop drives parallax from the pointer; mobile from the gyroscope.
+  // Spotlight follows the pointer (desktop only); the name animates itself.
   useEffect(() => {
-    if (!isMobile) {
-      const section = sectionRef.current;
-      if (!section) return;
-      section.addEventListener("mousemove", handleMouseMove, { passive: true });
-      section.addEventListener("mouseleave", handleMouseLeave);
-      return () => {
-        section.removeEventListener("mousemove", handleMouseMove);
-        section.removeEventListener("mouseleave", handleMouseLeave);
-      };
-    }
-
-    const handleOrientation = (e) => {
-      const x = Math.max(-1, Math.min(1, (e.gamma || 0) / 30));
-      const y = Math.max(-1, Math.min(1, (e.beta || 0) / 30));
-      setMouseOffset({ x, y });
+    const section = sectionRef.current;
+    const spotlight = spotlightRef.current;
+    if (!section || !spotlight || isMobile) return;
+    const onMove = (e) => {
+      const rect = section.getBoundingClientRect();
+      spotlight.style.background = `radial-gradient(600px circle at ${e.clientX - rect.left}px ${e.clientY - rect.top}px, rgba(87,193,34,0.05), transparent 70%)`;
     };
-
-    window.addEventListener("deviceorientation", handleOrientation, { passive: true });
+    const onLeave = () => {
+      spotlight.style.background = "transparent";
+    };
+    section.addEventListener("mousemove", onMove, { passive: true });
+    section.addEventListener("mouseleave", onLeave);
     return () => {
-      window.removeEventListener("deviceorientation", handleOrientation);
+      section.removeEventListener("mousemove", onMove);
+      section.removeEventListener("mouseleave", onLeave);
     };
-  }, [isMobile, handleMouseMove, handleMouseLeave]);
+  }, [isMobile]);
 
   const displayName = siteConfig.heroName?.toUpperCase() || "ABHISHEK";
 
   return (
     <section
       ref={sectionRef}
-      className="min-h-screen flex flex-col justify-center px-6 md:px-12 relative overflow-hidden"
+      className="min-h-screen flex flex-col justify-center relative overflow-hidden"
     >
       {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-b from-ink via-ink to-dark-secondary" />
@@ -122,7 +94,7 @@ export default function HeroSection() {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="w-full relative z-10 flex flex-col max-w-[1400px] mx-auto mt-20"
+        className="w-full relative z-10 flex flex-col max-w-7xl mx-auto px-6 md:px-12 mt-20"
         style={isMobile ? { y: scrollParallaxY, opacity: scrollOpacity } : undefined}
       >
         {/* Greeting */}
@@ -133,46 +105,10 @@ export default function HeroSection() {
           {"Hi, I'm"}
         </motion.p>
 
-        {/* Giant Name — parallax on all devices, hover on desktop, tap on mobile */}
-        <motion.h1
-          ref={nameRef}
-          variants={itemVariants}
-          className="flex flex-wrap text-[18vw] md:text-[14vw] lg:text-[16vw] font-bold tracking-tighter leading-none text-white w-full cursor-default"
-          style={{
-            transform: `translate(${mouseOffset.x * 15}px, ${mouseOffset.y * 10}px)`,
-            transition: "transform 0.15s ease-out",
-          }}
-        >
-          {displayName.split("").map((char, i) => (
-            <motion.span
-              key={i}
-              className="inline-block origin-bottom text-gradient-primary"
-              whileHover={
-                !isMobile
-                  ? {
-                      scaleY: 1.25,
-                      scaleX: 1.1,
-                      y: -10,
-                      filter: "brightness(1.3)",
-                    }
-                  : undefined
-              }
-              whileTap={{
-                scaleY: 1.2,
-                scaleX: 1.08,
-                y: -8,
-                filter: "brightness(1.3)",
-              }}
-              transition={{
-                type: "spring",
-                stiffness: 400,
-                damping: 10,
-              }}
-            >
-              {char === " " ? "\u00A0" : char}
-            </motion.span>
-          ))}
-        </motion.h1>
+        {/* Giant name — letters react to the cursor (see TextPressure) */}
+        <motion.div variants={itemVariants}>
+          <TextPressure text={displayName} />
+        </motion.div>
 
         {/* Bottom: Split Content */}
         <motion.div

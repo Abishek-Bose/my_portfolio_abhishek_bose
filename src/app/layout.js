@@ -1,4 +1,4 @@
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, JetBrains_Mono, Roboto_Flex } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import CustomCursor from "@/components/CustomCursor";
@@ -16,9 +16,22 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+// Variable font with width + slant axes: the hero name's "text pressure"
+// effect animates wght/wdth/slnt, which Space Grotesk cannot do.
+const robotoFlex = Roboto_Flex({
+  variable: "--font-pressure",
+  subsets: ["latin"],
+  axes: ["wdth", "slnt"],
+  display: "swap",
+});
+
 export const metadata = {
   metadataBase: new URL("https://abhishek.dev"),
-  title: "Abhishek | Full Stack Developer",
+  // Subpages set their own title; the template appends the brand.
+  title: {
+    default: "Abhishek | Full Stack Developer",
+    template: "%s | Abhishek Bose",
+  },
   description:
     "Portfolio of Abhishek — Full Stack Developer passionate about building scalable web applications and solving real-world problems through clean code.",
   keywords: [
@@ -36,7 +49,6 @@ export const metadata = {
       "Full Stack Developer passionate about building scalable web applications and solving real-world problems.",
     url: "https://abhishek.dev",
     siteName: "Abhishek Portfolio",
-    images: [{ url: "/images/og-image.jpg", width: 1200, height: 630 }],
     type: "website",
   },
   twitter: {
@@ -44,7 +56,6 @@ export const metadata = {
     title: "Abhishek | Full Stack Developer",
     description:
       "Full Stack Developer passionate about building scalable web applications.",
-    images: ["/images/og-image.jpg"],
   },
 };
 
@@ -57,9 +68,11 @@ export default function RootLayout({ children }) {
       // smooth-scroll to the top instead of jumping. This opts back into
       // instant-scroll-on-navigation without losing smooth in-page anchors.
       data-scroll-behavior="smooth"
-      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} antialiased`}
+      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${robotoFlex.variable} antialiased`}
     >
-      <body className="bg-ink text-white min-h-screen">
+      {/* Extensions like Grammarly inject attributes on <body> before React
+          hydrates; this silences that one-level attribute mismatch only. */}
+      <body className="bg-ink text-white min-h-screen" suppressHydrationWarning>
         <ClientProviders>
           <CustomCursor />
           <Navbar />

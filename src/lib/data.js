@@ -42,32 +42,85 @@ export const services = [
 
 export const projects = [
   {
-    title: "Bizotic Technologies",
+    title: "Utkarsh Velocity",
     description:
-      "Built a full-stack digital transformation platform for an IT services company, featuring modern UI, service showcases, and client consultation booking.",
-    animation: "/images/web1.json",
-    url: "#",
+      "Website and customer portal for an Indian electric-scooter brand, with the full model line-up, a savings calculator and test-ride booking.",
+    url: "https://www.utkarshvelocity.com/",
+    image: "/images/projects/utkarsh-velocity.webp",
+    imagePosition: "center",
+  },
+  {
+    title: "Bizotic One",
+    description:
+      "A practice-management SaaS for CA, CS, CMA and tax firms: GST filings, invoicing, client CRM, tasks and team management in one workspace.",
+    url: "https://www.bizoticone.in/",
+    image: "/images/projects/bizotic-one.webp",
+  },
+  {
+    title: "Royal City India",
+    description:
+      "A plot buying and selling platform for residential and commercial land, with verified listings, site-visit booking and a CRM for the sales team.",
+    url: "https://www.royalcityindia.com/",
+    image: "/images/projects/royal-city-india.webp",
+  },
+  {
+    title: "369 Turf CRM",
+    description:
+      "Venue-management CRM for Trif Sports Academy: slot board, bookings, payments, deposits and stock, with PIN sign-in for owners, partners and staff.",
+    url: "https://app.369turf.bizotictech.com/",
+    // Staff names on the sign-in screen are blurred in this screenshot.
+    image: "/images/projects/369-turf.webp",
+    imagePosition: "center",
+  },
+  {
+    title: "Inkosathi Global Connect",
+    description:
+      "Website for a Korea-focused education and travel company: Korean-language courses, study and work consultancy, tours and Korean products.",
+    url: "https://www.inkosathi.com/",
+    image: "/images/projects/inkosathi.webp",
+    imagePosition: "center",
+  },
+  {
+    title: "BlueGrid Innovations",
+    description:
+      "An e-commerce store for toys and kids' clothing, with search, wishlist, cart, cash on delivery and order tracking.",
+    url: "https://www.bluegridinnovations.com/",
+    image: "/images/projects/bluegrid-innovations.webp",
+  },
+  {
+    title: "Sakrat Infra",
+    description:
+      "Website for a tech-led real-estate brokerage that onboards brokers and owners: property listings, saved properties, enquiries and property posting.",
+    url: "https://www.sakratinfra.in/",
+    image: "/images/projects/sakrat-infra.webp",
   },
   {
     title: "Demo & Co. Advocates",
     description:
       "Designed and developed a professional law firm website with multi-jurisdiction support across Kolkata and Delhi, practice area pages, and team profiles.",
+    url: null,
     animation: "/images/web3.json",
-    url: "#",
   },
   {
     title: "Oxford Stone Clinic",
     description:
       "Created a healthcare platform for Dr. Demo Bose's urology practice, featuring appointment booking, robotic surgery information, and patient resources.",
+    url: null,
     animation: "/images/web6.json",
-    url: "#",
+  },
+  {
+    title: "Bizotic Technologies",
+    description:
+      "Website and client portal for an IT services company: service showcases, pricing, portfolio and consultation booking.",
+    url: "https://www.bizotictech.com/",
+    image: "/images/projects/bizotic-technologies.webp",
   },
   {
     title: "Bizotic Supervision",
     description:
-      "Developed a comprehensive business registration and compliance portal offering startup incorporation, tax filing, and government registration services.",
-    animation: "/images/web7.json",
-    url: "#",
+      "A business registration and compliance platform: startup incorporation, licences, GST and tax filing, and government registrations.",
+    url: "https://www.bizoticsupervision.in/",
+    image: "/images/projects/bizotic-supervision.webp",
   },
 ];
 

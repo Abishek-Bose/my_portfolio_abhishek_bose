@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import Lottie from "lottie-react";
 import { projects } from "@/lib/data";
@@ -9,11 +10,34 @@ import { useCursor } from "@/lib/CursorContext";
 import { useIsMobile } from "@/lib/useMediaQuery";
 import { revealViewport } from "@/lib/reveal";
 
-function ProjectCard({ project, index }) {
+// Literal class names so Tailwind can see them at build time.
+const SPAN_CLASSES = {
+  3: "lg:col-span-3",
+  4: "lg:col-span-4",
+  6: "lg:col-span-6",
+  7: "lg:col-span-7",
+  10: "lg:col-span-10",
+};
+const SPAN_PATTERN = [3, 7, 6, 4, 4, 6, 7, 3];
+
+function getSpanClass(index, total) {
+  // An odd count would leave a lone card in a half-empty row, so it goes full width.
+  if (total % 2 === 1 && index === total - 1) return SPAN_CLASSES[10];
+  return SPAN_CLASSES[SPAN_PATTERN[index % SPAN_PATTERN.length]];
+}
+
+function getHostname(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+function ProjectCard({ project, index, total }) {
   const { setCursorType, setCursorTarget } = useCursor();
   const [animationData, setAnimationData] = useState(null);
   const isMobile = useIsMobile();
-  const cardRef = useRef(null);
 
   useEffect(() => {
     if (project.animation) {
@@ -24,104 +48,114 @@ function ProjectCard({ project, index }) {
     }
   }, [project.animation]);
 
-  // Desktop: mouse-driven 3D tilt
-  const handleCardMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 12;
-    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -12;
-    e.currentTarget.style.transform = `perspective(800px) rotateY(${x}deg) rotateX(${y}deg) translateY(-5px)`;
-    e.currentTarget.style.transition = "transform 0.1s ease";
+  const handleMouseEnter = (e) => {
+    setCursorType("project");
+    setCursorTarget(e.currentTarget);
   };
 
-  const handleCardMouseLeave = (e) => {
-    e.currentTarget.style.transform = "perspective(800px) rotateY(0deg) rotateX(0deg) translateY(0px)";
-    e.currentTarget.style.transition = "transform 0.5s ease";
+  const handleMouseLeave = () => {
     setCursorType("default");
     setCursorTarget(null);
   };
 
-  // Mobile: touch-driven 3D tilt
-  const handleTouchMove = (e) => {
-    if (!cardRef.current || !e.touches[0]) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const touch = e.touches[0];
-    const x = ((touch.clientX - rect.left) / rect.width - 0.5) * 10;
-    const y = ((touch.clientY - rect.top) / rect.height - 0.5) * -10;
-    cardRef.current.style.transform = `perspective(800px) rotateY(${x}deg) rotateX(${y}deg) translateY(-3px)`;
-    cardRef.current.style.transition = "transform 0.1s ease";
-  };
-
-  const handleTouchEnd = () => {
-    if (!cardRef.current) return;
-    cardRef.current.style.transform = "perspective(800px) rotateY(0deg) rotateX(0deg) translateY(0px)";
-    cardRef.current.style.transition = "transform 0.5s ease";
-  };
+  const Card = project.url ? motion.a : motion.div;
+  const linkProps = project.url
+    ? { href: project.url, target: "_blank", rel: "noopener noreferrer" }
+    : {};
 
   return (
-    <motion.a
-      ref={cardRef}
-      href={project.url}
-      target={project.url !== "#" ? "_blank" : undefined}
-      rel={project.url !== "#" ? "noopener noreferrer" : undefined}
+    <Card
+      {...linkProps}
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={revealViewport(0.3)}
+      viewport={revealViewport(0.2)}
       transition={{
         duration: 0.5,
-        delay: index * 0.15,
+        delay: (index % 2) * 0.1,
         ease: "easeOut",
       }}
-      whileTap={{ scale: 0.97 }}
-      onMouseMove={!isMobile ? handleCardMouseMove : undefined}
-      onMouseEnter={!isMobile ? (e) => { setCursorType("project"); setCursorTarget(e.currentTarget); } : undefined}
-      onMouseLeave={!isMobile ? handleCardMouseLeave : undefined}
-      onTouchMove={isMobile ? handleTouchMove : undefined}
-      onTouchEnd={isMobile ? handleTouchEnd : undefined}
-      className="group block rounded-xl overflow-hidden bg-dark-tertiary border border-border hover:border-accent/30 active:border-accent/30 transition-colors"
-      style={{ transformStyle: "preserve-3d" }}
+      onMouseEnter={!isMobile ? handleMouseEnter : undefined}
+      onMouseLeave={!isMobile ? handleMouseLeave : undefined}
+      className={`group block ${getSpanClass(index, total)}`}
     >
-      {/* Animation container */}
-      <div className="relative h-56 md:h-64 overflow-hidden bg-dark flex items-center justify-center">
-        {animationData ? (
+      <div className="relative overflow-hidden rounded-sm bg-dark-tertiary aspect-[16/10] lg:aspect-auto lg:h-[clamp(260px,30vw,480px)]">
+        {project.image ? (
+          <Image
+            src={project.image}
+            alt={`${project.title} website screenshot`}
+            fill
+            sizes="(min-width: 1024px) 60vw, (min-width: 768px) 50vw, 100vw"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            style={{ objectPosition: project.imagePosition || "left top" }}
+          />
+        ) : animationData ? (
           <Lottie
             animationData={animationData}
             loop
             autoplay
-            className="w-full h-full object-contain p-4 opacity-80 group-hover:opacity-100 group-active:opacity-100 group-hover:scale-105 group-active:scale-105 transition-all duration-500"
+            className="w-full h-full object-contain p-6 lg:p-10 opacity-80 group-hover:opacity-100 transition-opacity duration-500"
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center text-accent/20 text-6xl font-bold">
             {String(index + 1).padStart(2, "0")}
           </div>
         )}
+
+        {project.url && (
+          <span
+            aria-hidden="true"
+            className="absolute top-3 right-3 bg-ink/80 text-white text-xs px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          >
+            Visit site &#8599;
+          </span>
+        )}
       </div>
 
-      <div className="p-6">
-        <h3 className="text-xl font-semibold mb-2 group-hover:text-accent group-active:text-accent transition-colors">
+      <div className="mt-4 lg:mt-8">
+        <h3 className="text-lg sm:text-xl lg:text-3xl font-semibold mb-1 sm:mb-2 group-hover:text-accent transition-colors">
           {project.title}
         </h3>
-        <p className="text-accent-muted text-sm leading-relaxed">
+        <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-xl">
           {project.description}
         </p>
+        {project.url && (
+          <p className="text-xs font-mono text-accent-muted mt-2">
+            {getHostname(project.url)} &#8599;
+          </p>
+        )}
       </div>
-    </motion.a>
+    </Card>
   );
 }
 
 export default function PortfolioSection() {
   return (
-    <section id="portfolio" className="py-24 md:py-32 px-6 md:px-12 bg-dark-secondary">
-      <div className="max-w-5xl mx-auto">
+    <section id="portfolio" className="py-24 md:py-32 bg-dark-secondary">
+      <div className="max-w-7xl mx-auto px-6 md:px-12">
         <SectionReveal>
-          <h2 className="text-4xl md:text-6xl font-bold mb-4">
-            {"What I've"} <span className="text-accent">DONE</span>
-          </h2>
-          <p className="text-accent-muted text-lg mb-16">A selection of my works</p>
+          <div className="flex flex-col lg:flex-row lg:justify-between">
+            <p className="uppercase text-accent-muted text-sm sm:text-lg lg:text-2xl mb-4 lg:mb-0 lg:mt-10">
+              {"What I've done"}
+            </p>
+            <h2 className="uppercase text-display font-medium tracking-tighter text-white text-center lg:text-right">
+              <span className="block">A Selection</span>
+              <span className="block">Of My Works</span>
+            </h2>
+          </div>
+          <p className="text-base lg:text-xl text-accent-muted text-center lg:text-right mt-4 mb-12 sm:mb-16 lg:mb-20">
+            Every website and CRM here was designed, built and shipped
+            single-handedly.
+          </p>
         </SectionReveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-10 lg:gap-y-16">
           {projects.map((project, index) => (
-            <ProjectCard key={project.title} project={project} index={index} />
+            <ProjectCard
+              key={project.title}
+              project={project}
+              index={index}
+              total={projects.length}
+            />
           ))}
         </div>
       </div>

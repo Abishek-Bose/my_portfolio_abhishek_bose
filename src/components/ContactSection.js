@@ -5,6 +5,16 @@ import { motion } from "framer-motion";
 import SectionReveal from "./SectionReveal";
 import { useCursorHover, useMagnetic } from "@/lib/CursorContext";
 import { revealViewport } from "@/lib/reveal";
+import { siteConfig } from "@/lib/data";
+
+const initialFormData = {
+  name: "",
+  email: "",
+  countryCode: "+91",
+  phone: "",
+  additionalInfo: "",
+  requestCallback: false,
+};
 
 const countryCodes = [
   { code: "+91", country: "IN", flag: "\u{1F1EE}\u{1F1F3}" },
@@ -95,177 +105,223 @@ const countryCodes = [
   { code: "+372", country: "EE", flag: "\u{1F1EA}\u{1F1EA}" },
 ];
 
+// Filled-input look shared by every field. Width and height are left to each
+// field: two utilities for the same property (w-full + w-28) resolve by CSS
+// order, not class order, so they must never be combined.
+const inputClass =
+  "bg-ink text-white placeholder:text-accent-muted px-4 border border-transparent focus:border-accent outline-none transition-colors rounded-none";
+
 export default function ContactSection() {
   const buttonRef = useMagnetic(0.4);
   const buttonHover = useCursorHover("button");
   const textHover = useCursorHover("text");
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    countryCode: "+91",
-    phone: "",
-    additionalInfo: "",
-    requestCallback: false,
-  });
+  const [formData, setFormData] = useState(initialFormData);
+  // Counter rather than a boolean so every submit re-announces the status.
+  const [submitCount, setSubmitCount] = useState(0);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData({ ...formData, [name]: type === "checkbox" ? checked : value });
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
   };
 
+  // No backend: hand the message to the visitor's email app via mailto: so it
+  // actually reaches the site owner instead of being dropped.
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
-    alert("Thanks for reaching out! I'll get back to you soon.");
-    setFormData({
-      name: "",
-      email: "",
-      countryCode: "+91",
-      phone: "",
-      additionalInfo: "",
-      requestCallback: false,
-    });
+    const phone = formData.phone.trim()
+      ? `${formData.countryCode} ${formData.phone.trim()}`
+      : "—";
+    const body = [
+      `Name: ${formData.name}`,
+      `Email: ${formData.email}`,
+      `Phone: ${phone}`,
+      `Call back requested: ${formData.requestCallback ? "Yes" : "No"}`,
+      "",
+      "Additional info:",
+      formData.additionalInfo,
+    ].join("\r\n");
+    const subject = `Portfolio enquiry from ${formData.name}`;
+    const mailtoUrl = `mailto:${siteConfig.email}?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(body)}`;
+
+    // Fields are kept: if no mail app picks up the link, the visitor can still
+    // copy their message instead of losing it.
+    setSubmitCount((n) => n + 1);
+    window.location.href = mailtoUrl;
   };
 
   return (
-    <section id="contact" className="py-24 md:py-32 px-6 md:px-12">
-      <div className="max-w-3xl mx-auto">
-        <SectionReveal>
-          <h2 className="text-4xl md:text-6xl font-bold mb-4">
-            Let&apos;s Talk {"\u2192"}
-          </h2>
-          <p className="text-accent-muted text-lg mb-12">
-            Add your project in mind?
-          </p>
-        </SectionReveal>
+    <section id="contact" className="py-24 md:py-32">
+      <div className="max-w-7xl mx-auto px-6 md:px-12">
+        {/* Explicit grid-cols-1 (minmax(0,1fr)): an implicit auto column would
+            grow to the form's min-content width and overflow phones. */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+          <SectionReveal>
+            <h2 className="text-display font-medium leading-tight">
+              Let&apos;s Talk
+              <span className="block" aria-hidden="true">
+                {"\u2192"}
+              </span>
+            </h2>
+          </SectionReveal>
 
-        <motion.form
-          onSubmit={handleSubmit}
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={revealViewport(0.3)}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="space-y-8"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <motion.form
+            onSubmit={handleSubmit}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={revealViewport(0.2)}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="bg-dark-tertiary p-6 sm:p-8 lg:p-10 rounded-sm space-y-6"
+          >
+            <h3 className="text-xl lg:text-2xl font-medium mb-8">
+              Have a project in mind?
+            </h3>
+
             <div {...textHover}>
-              <label
-                htmlFor="name"
-                className="text-sm text-accent-muted block mb-2"
-              >
+              <label htmlFor="name" className="text-sm text-foreground block mb-2">
                 Your name
               </label>
               <input
                 type="text"
                 id="name"
                 name="name"
+                autoComplete="name"
                 value={formData.name}
                 onChange={handleChange}
                 required
-                className="w-full bg-transparent border-b border-border py-3 text-white focus:border-accent outline-none transition-colors"
+                className={`${inputClass} w-full h-14`}
                 placeholder="Your name"
               />
             </div>
 
             <div {...textHover}>
-              <label
-                htmlFor="email"
-                className="text-sm text-accent-muted block mb-2"
-              >
+              <label htmlFor="email" className="text-sm text-foreground block mb-2">
                 Your email
               </label>
               <input
                 type="email"
                 id="email"
                 name="email"
+                autoComplete="email"
                 value={formData.email}
                 onChange={handleChange}
                 required
-                className="w-full bg-transparent border-b border-border py-3 text-white focus:border-accent outline-none transition-colors"
+                className={`${inputClass} w-full h-14`}
                 placeholder="your@email.com"
               />
             </div>
-          </div>
 
-          <div>
-            <label
-              htmlFor="phone"
-              className="text-sm text-accent-muted block mb-2"
-            >
-              Phone number
-            </label>
-            <div className="flex gap-4">
-              <select
-                name="countryCode"
-                value={formData.countryCode}
-                onChange={handleChange}
-                className="bg-transparent border-b border-border py-3 text-white focus:border-accent outline-none transition-colors w-32"
+            <div>
+              <label htmlFor="phone" className="text-sm text-foreground block mb-2">
+                Phone number
+              </label>
+              <div className="flex gap-2">
+                <select
+                  id="countryCode"
+                  aria-label="Country code"
+                  name="countryCode"
+                  value={formData.countryCode}
+                  onChange={handleChange}
+                  className={`${inputClass} w-28 h-14 shrink-0`}
+                >
+                  {countryCodes.map((c) => (
+                    <option key={c.code} value={c.code} className="bg-dark">
+                      {c.flag} {c.code}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="tel"
+                  id="phone"
+                  name="phone"
+                  autoComplete="tel-national"
+                  inputMode="tel"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  className={`${inputClass} flex-1 min-w-0 h-14`}
+                  placeholder="Phone number"
+                />
+              </div>
+            </div>
+
+            <div {...textHover}>
+              <label
+                htmlFor="additionalInfo"
+                className="text-sm text-foreground block mb-2"
               >
-                {countryCodes.map((c) => (
-                  <option key={c.code} value={c.code} className="bg-dark">
-                    {c.flag} {c.code}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="tel"
-                id="phone"
-                name="phone"
-                value={formData.phone}
+                Anything else you&apos;d like me to know?
+              </label>
+              <textarea
+                id="additionalInfo"
+                name="additionalInfo"
+                value={formData.additionalInfo}
                 onChange={handleChange}
-                className="flex-1 bg-transparent border-b border-border py-3 text-white focus:border-accent outline-none transition-colors"
-                placeholder="Phone number"
+                rows={4}
+                className={`${inputClass} w-full py-4 resize-none`}
+                placeholder="Anything else you'd like to share..."
               />
             </div>
-          </div>
 
-          <div>
-            <label
-              htmlFor="additionalInfo"
-              className="text-sm text-accent-muted block mb-2"
-            >
-              Additional info you want to tell us
-            </label>
-            <textarea
-              id="additionalInfo"
-              name="additionalInfo"
-              value={formData.additionalInfo}
-              onChange={handleChange}
-              rows={4}
-              className="w-full bg-transparent border-b border-border py-3 text-white focus:border-accent outline-none transition-colors resize-none"
-              placeholder="Anything else you'd like to share..."
-            />
-          </div>
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                id="requestCallback"
+                name="requestCallback"
+                checked={formData.requestCallback}
+                onChange={handleChange}
+                className="w-4 h-4 accent-accent"
+              />
+              <label htmlFor="requestCallback" className="text-sm text-accent-muted">
+                Call me back
+              </label>
+            </div>
 
-          <div className="flex items-center gap-3">
-            <input
-              type="checkbox"
-              id="requestCallback"
-              name="requestCallback"
-              checked={formData.requestCallback}
-              onChange={handleChange}
-              className="w-4 h-4 accent-yellow-400 bg-transparent border border-border rounded"
-            />
-            <label
-              htmlFor="requestCallback"
-              className="text-sm text-accent-muted"
-            >
-              Call me back
-            </label>
-          </div>
+            {/* Wrapper keeps the always-present (empty) status region from
+                adding space-y gap under the button before any submit. */}
+            <div>
+              <div className="flex justify-end">
+                <motion.button
+                  ref={buttonRef}
+                  type="submit"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                  className="bg-accent text-ink font-medium px-8 py-4 rounded-sm hover:bg-accent/85 active:bg-accent/85 transition-colors"
+                  {...buttonHover}
+                >
+                  Send message
+                </motion.button>
+              </div>
 
-          <motion.button
-            ref={buttonRef}
-            type="submit"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 400, damping: 17 }}
-            className="px-10 py-4 bg-accent text-ink font-medium rounded-full hover:bg-accent/80 active:bg-accent/80 active:scale-95 transition-all text-sm"
-            {...buttonHover}
-          >
-            Call me back
-          </motion.button>
-        </motion.form>
+              {/* Live region must exist before its content changes or screen
+                  readers may skip the announcement; the keyed span is swapped
+                  on each submit so repeats are announced too. */}
+              <p
+                role="status"
+                aria-live="polite"
+                className="text-sm text-accent-muted"
+              >
+                {submitCount > 0 && (
+                  <span key={submitCount} className="block mt-8">
+                    Your email app should open with your message ready to send.
+                    If it doesn&apos;t, email me directly at{" "}
+                    <a
+                      href={`mailto:${siteConfig.email}`}
+                      className="text-accent underline"
+                    >
+                      {siteConfig.email}
+                    </a>
+                    .
+                  </span>
+                )}
+              </p>
+            </div>
+          </motion.form>
+        </div>
       </div>
     </section>
   );
