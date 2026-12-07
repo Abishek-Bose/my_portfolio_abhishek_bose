@@ -8,6 +8,7 @@ import { useCursorHover, useMagnetic } from "@/lib/CursorContext";
 import { REQUEST_CALL_EVENT } from "@/lib/contactEvents";
 import { revealViewport } from "@/lib/reveal";
 import { siteConfig } from "@/lib/data";
+import { sendContactMessage } from "@/lib/contactForm";
 
 const initialFormData = {
   name: "",
@@ -124,6 +125,15 @@ export default function ContactSection() {
   const emailRef = useRef(null);
   const phoneRef = useRef(null);
   const callbackRef = useRef(null);
+  const trapRef = useRef(null);
+  // Controller of the request in flight, null when idle.
+  const abortRef = useRef(null);
+  // Outcome of the last submit; null until the first one.
+  const [result, setResult] = useState(null);
+  const [sending, setSending] = useState(false);
+
+  // Drop an in-flight request if the section unmounts.
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   // "Book a call" elsewhere on the page asks this form to switch to callback
   // mode; an event keeps the hero decoupled from the form's state.
@@ -160,13 +170,17 @@ export default function ContactSection() {
     }));
   };
 
-  // No backend: hand the message to the visitor's email app via mailto: so it
-  // actually reaches the site owner instead of being dropped.
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  // Subject and body are built from the current input so a mailto: fallback
+  // carries the whole message, including edits made after a failed send.
+  const buildSubject = () =>
+    formData.requestCallback
+      ? `Call request from ${formData.name}`
+      : `Portfolio enquiry from ${formData.name}`;
+
+  const buildMailtoUrl = () => {
     const phone = formData.phone.trim()
       ? `${formData.countryCode} ${formData.phone.trim()}`
-      : "—";
+      : "\u2014";
     const body = [
       `Name: ${formData.name}`,
       `Email: ${formData.email}`,
@@ -176,17 +190,70 @@ export default function ContactSection() {
       "Additional info:",
       formData.additionalInfo,
     ].join("\r\n");
-    const subject = formData.requestCallback
-      ? `Call request from ${formData.name}`
-      : `Portfolio enquiry from ${formData.name}`;
-    const mailtoUrl = `mailto:${siteConfig.email}?subject=${encodeURIComponent(
-      subject
+    return `mailto:${siteConfig.email}?subject=${encodeURIComponent(
+      buildSubject()
     )}&body=${encodeURIComponent(body)}`;
+  };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    // The only guard against a second send: the button stays enabled to keep
+    // focus, and a ref (unlike the sending state) is already set for a second
+    // submit in the same tick.
+    if (abortRef.current) return;
+
+    // No form key configured: hand the message to the visitor's email app.
     // Fields are kept: if no mail app picks up the link, the visitor can still
     // copy their message instead of losing it.
+    if (!siteConfig.contactFormKey) {
+      setResult({ kind: "mailto" });
+      setSubmitCount((n) => n + 1);
+      window.location.href = buildMailtoUrl();
+      return;
+    }
+
+    const firstName = formData.name.trim().split(/\s+/)[0];
+    const callback = formData.requestCallback;
+
+    // Spam trap: bots tick the hidden box. They get the same thanks, no email.
+    if (trapRef.current?.checked) {
+      setResult({ kind: "sent", firstName, callback });
+      setSubmitCount((n) => n + 1);
+      return;
+    }
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setSending(true);
+    // Clear the last outcome so an old "Thanks" or failure line is not shown
+    // next to a retry that is still running.
+    setResult(null);
+    const outcome = await sendContactMessage(
+      {
+        accessKey: siteConfig.contactFormKey,
+        subject: buildSubject(),
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone.trim()
+          ? `${formData.countryCode} ${formData.phone.trim()}`
+          : "",
+        message: formData.additionalInfo,
+        requestCallback: formData.requestCallback,
+      },
+      { signal: controller.signal }
+    );
+    if (controller.signal.aborted) return;
+    abortRef.current = null;
+    setSending(false);
     setSubmitCount((n) => n + 1);
-    window.location.href = mailtoUrl;
+    if (outcome.ok) {
+      // Text fields are read-only while sending, so this clears only what
+      // was actually sent.
+      setFormData(initialFormData);
+      setResult({ kind: "sent", firstName, callback });
+    } else {
+      setResult({ kind: outcome.reason });
+    }
   };
 
   return (
@@ -215,6 +282,7 @@ export default function ContactSection() {
 
           <motion.form
             onSubmit={handleSubmit}
+            aria-busy={sending}
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={revealViewport(0.2)}
@@ -237,6 +305,7 @@ export default function ContactSection() {
                 autoComplete="name"
                 value={formData.name}
                 onChange={handleChange}
+                readOnly={sending}
                 required
                 className={`${inputClass} w-full h-14`}
                 placeholder="Your name"
@@ -255,6 +324,7 @@ export default function ContactSection() {
                 autoComplete="email"
                 value={formData.email}
                 onChange={handleChange}
+                readOnly={sending}
                 required
                 className={`${inputClass} w-full h-14`}
                 placeholder="your@email.com"
@@ -289,6 +359,7 @@ export default function ContactSection() {
                   inputMode="tel"
                   value={formData.phone}
                   onChange={handleChange}
+                  readOnly={sending}
                   required={formData.requestCallback}
                   aria-describedby={
                     formData.requestCallback ? "phone-hint" : undefined
@@ -316,9 +387,25 @@ export default function ContactSection() {
                 name="additionalInfo"
                 value={formData.additionalInfo}
                 onChange={handleChange}
+                readOnly={sending}
                 rows={4}
                 className={`${inputClass} w-full py-4 resize-none`}
                 placeholder="Anything else you'd like to share..."
+              />
+            </div>
+
+            {/* Spam trap: off-screen and out of the tab order, so only bots
+                tick it. */}
+            <div
+              aria-hidden="true"
+              className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+            >
+              <input
+                type="checkbox"
+                ref={trapRef}
+                name="botcheck"
+                tabIndex={-1}
+                autoComplete="off"
               />
             </div>
 
@@ -341,16 +428,20 @@ export default function ContactSection() {
                 adding space-y gap under the button before any submit. */}
             <div>
               <div className="flex justify-end">
+                {/* aria-disabled rather than disabled: disabling the focused
+                    button would drop keyboard focus to the page while the
+                    message sends. handleSubmit ignores repeat submits. */}
                 <motion.button
                   ref={buttonRef}
                   type="submit"
+                  aria-disabled={sending}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   transition={{ type: "spring", stiffness: 400, damping: 17 }}
-                  className="bg-accent text-ink font-medium px-8 py-4 rounded-sm hover:bg-accent/85 active:bg-accent/85 transition-colors"
+                  className="bg-accent text-ink font-medium px-8 py-4 rounded-sm hover:bg-accent/85 active:bg-accent/85 transition-colors aria-disabled:opacity-60"
                   {...buttonHover}
                 >
-                  Send message
+                  {sending ? "Sending..." : "Send message"}
                 </motion.button>
               </div>
 
@@ -362,17 +453,57 @@ export default function ContactSection() {
                 aria-live="polite"
                 className="text-sm text-accent-muted"
               >
-                {submitCount > 0 && (
-                  <span key={submitCount} className="block mt-8">
-                    Your email app should open with your message ready to send.
-                    If it doesn&apos;t, email me directly at{" "}
-                    <a
-                      href={`mailto:${siteConfig.email}`}
-                      className="text-accent underline"
-                    >
-                      {siteConfig.email}
-                    </a>
-                    .
+                {/* The button label already says so on screen; this tells
+                    screen readers the send has started. */}
+                {sending && <span className="sr-only">Sending your message.</span>}
+                {result && (
+                  <span key={submitCount} className="block mt-8 wrap-break-word">
+                    {result.kind === "mailto" && (
+                      <>
+                        Your email app should open with your message ready to
+                        send. If it doesn&apos;t, email me directly at{" "}
+                        <a
+                          href={`mailto:${siteConfig.email}`}
+                          className="text-accent underline"
+                        >
+                          {siteConfig.email}
+                        </a>
+                        .
+                      </>
+                    )}
+                    {result.kind === "sent" && (
+                      <>
+                        {/* A name of only spaces passes `required`. */}
+                        Thanks{result.firstName ? `, ${result.firstName}` : ""}.
+                        Your message is on its way
+                        {result.callback
+                          ? ", and I will call you back."
+                          : ", and I will reply by email."}
+                      </>
+                    )}
+                    {/* Failure links are built at render time so they carry
+                        any edits made after the failed send. */}
+                    {result.kind === "rate-limited" && (
+                      <>
+                        Too many messages from your connection just now. Your
+                        message is still here, so you can try again later or{" "}
+                        <a href={buildMailtoUrl()} className="text-accent underline">
+                          email me directly
+                        </a>
+                        .
+                      </>
+                    )}
+                    {(result.kind === "rejected" ||
+                      result.kind === "network") && (
+                      <>
+                        That did not send, but your message is still here. You
+                        can{" "}
+                        <a href={buildMailtoUrl()} className="text-accent underline">
+                          email me directly
+                        </a>{" "}
+                        instead.
+                      </>
+                    )}
                   </span>
                 )}
               </p>

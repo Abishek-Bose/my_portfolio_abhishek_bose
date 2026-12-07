@@ -14,6 +14,10 @@ export const siteConfig = {
   bookingUrl: "",
   resumeUrl: "/files/Abishek_Bose_Full_Stack_Developer.pdf",
   email: "abishekbose1355@gmail.com",
+  // Web3Forms access key for the contact form. It is public by design: it can
+  // only deliver to the inbox it was created for, so it is safe in client code.
+  // Set it to "" to fall back to opening the visitor's email app.
+  contactFormKey: "45e1a6e8-44af-4d51-a58f-48c0d8f0d698",
   socials: {
     linkedin: "https://www.linkedin.com/in/abishekbose5",
     github: "https://github.com/Abishek-Bose",
