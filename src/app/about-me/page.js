@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { siteConfig } from "@/lib/data";
 import Footer from "@/components/Footer";
 import SectionReveal from "@/components/SectionReveal";
+import SkillIcon from "@/components/SkillIcon";
 import { revealViewport } from "@/lib/reveal";
 
 const skills = [
@@ -119,9 +120,14 @@ export default function AboutMe() {
                 <h3 className="text-lg font-semibold text-white">
                   {skillGroup.category}
                 </h3>
-                <ul className="space-y-2">
+                <ul className="space-y-3">
                   {skillGroup.items.map((skill) => (
-                    <li key={skill} className="text-accent-muted text-sm">
+                    <li
+                      key={skill}
+                      className="text-accent-muted text-base flex items-center gap-3"
+                    >
+                      {/* Inherits the name's colour so the logo reads as part of the text, not a badge. */}
+                      <SkillIcon name={skill} className="size-6 shrink-0" />
                       {skill}
                     </li>
                   ))}
