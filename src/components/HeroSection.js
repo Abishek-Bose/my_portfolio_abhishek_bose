@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { siteConfig } from "@/lib/data";
 import { useCursorHover } from "@/lib/CursorContext";
+import { requestCall } from "@/lib/contactEvents";
 import TextPressure from "./TextPressure";
 import { useIsMobile, useMediaQuery } from "@/lib/useMediaQuery";
 
@@ -72,6 +73,11 @@ export default function HeroSection() {
   }, [isMobile]);
 
   const displayName = siteConfig.heroName?.toUpperCase() || "ABHISHEK";
+  const { availability, bookingUrl } = siteConfig;
+
+  const secondaryProps = bookingUrl
+    ? { href: bookingUrl, target: "_blank", rel: "noopener noreferrer" }
+    : { href: "#contact", onClick: requestCall };
 
   return (
     <section
@@ -113,21 +119,37 @@ export default function HeroSection() {
         {/* Bottom: Split Content */}
         <motion.div
           variants={itemVariants}
-          className="flex flex-col md:flex-row justify-between items-start md:items-end w-full mt-16 md:mt-24 gap-12 md:gap-8"
+          className="flex flex-col md:flex-row justify-between items-start md:items-end w-full mt-8 md:mt-10 gap-10 md:gap-8"
         >
-          {/* Left: Description */}
-          <div className="flex flex-col gap-3 text-white max-w-2xl">
-            <p className="text-2xl md:text-3xl font-medium tracking-wide">
-              {`I'm a ${siteConfig.title},`}
+          {/* Left: what I do, for whom, and how to start */}
+          <div className="flex flex-col gap-4 text-white max-w-2xl w-full">
+            <p className="flex flex-wrap gap-x-6 gap-y-1 text-sm uppercase tracking-widest text-accent-muted">
+              <span>{siteConfig.title}</span>
+              {availability && <span>{availability}</span>}
             </p>
-            <p className="text-xl md:text-2xl font-normal tracking-wide text-gray-100">
-              {"passionate about solving real-world problems"}
-              <br className="hidden md:block" />
-              {" through clean and efficient code."}
+            <p className="text-2xl md:text-3xl font-medium text-balance">
+              {siteConfig.tagline}
             </p>
+            {/* Bracket links, like the rest of the site's navigation. */}
+            <div className="flex flex-wrap gap-x-8 gap-y-3 mt-2 text-2xl md:text-3xl font-medium tracking-wide">
+              <a
+                href="#contact"
+                className="text-accent hover:text-white active:text-white transition-colors"
+                {...linkHover}
+              >
+                {`[→ Start a project]`}
+              </a>
+              <a
+                {...secondaryProps}
+                className="hover:text-accent active:text-accent transition-colors"
+                {...linkHover}
+              >
+                {"[Book a call]"}
+              </a>
+            </div>
           </div>
 
-          {/* Right: CTA */}
+          {/* Right: about page */}
           <div className="flex flex-col items-start md:items-end gap-3 text-white">
             <Link
               href="/about-me"

@@ -3,8 +3,15 @@ export const siteConfig = {
   fullName: "ABHISHEK BOSE",
   heroName: "Abhishek",
   title: "Full Stack Developer",
+  // The hero's one-line offer to clients: what gets built, and for whom.
   tagline:
-    "I'm a Full Stack Developer, passionate about solving real-world problems through clean and efficient code.",
+    "I build websites and CRMs for businesses. Design, code and launch, all done by me.",
+  // Shown as plain text beside the title in the hero. Update it as bookings
+  // change; set it to "" to hide it while fully booked.
+  availability: "Taking new projects from Jan 2027",
+  // A Cal.com / Calendly link. While empty, the hero's "[Book a call]" opens the
+  // contact form with "Call me back" ticked instead.
+  bookingUrl: "",
   resumeUrl: "/files/Abishek_Bose_Full_Stack_Developer.pdf",
   email: "abishekbose1355@gmail.com",
   socials: {

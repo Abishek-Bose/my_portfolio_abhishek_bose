@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import SectionReveal from "./SectionReveal";
 import { useCursorHover, useMagnetic } from "@/lib/CursorContext";
+import { REQUEST_CALL_EVENT } from "@/lib/contactEvents";
 import { revealViewport } from "@/lib/reveal";
 import { siteConfig } from "@/lib/data";
 
@@ -118,6 +119,37 @@ export default function ContactSection() {
   const [formData, setFormData] = useState(initialFormData);
   // Counter rather than a boolean so every submit re-announces the status.
   const [submitCount, setSubmitCount] = useState(0);
+  const nameRef = useRef(null);
+  const emailRef = useRef(null);
+  const phoneRef = useRef(null);
+  const callbackRef = useRef(null);
+
+  // "Book a call" elsewhere on the page asks this form to switch to callback
+  // mode; an event keeps the hero decoupled from the form's state.
+  useEffect(() => {
+    let focusTimer;
+    const onRequestCall = () => {
+      setFormData((prev) => ({ ...prev, requestCallback: true }));
+      // Focus after the anchor's jump to #contact, which runs once this event
+      // returns and resets focus to the page. preventScroll leaves its smooth
+      // scroll alone; reading DOM values keeps the listener from going stale.
+      // With every field filled, the ticked checkbox takes focus instead, so
+      // the switch to callback mode is still announced.
+      clearTimeout(focusTimer);
+      focusTimer = setTimeout(() => {
+        const target =
+          [nameRef, emailRef, phoneRef].find(
+            (ref) => ref.current && !ref.current.value.trim()
+          ) ?? callbackRef;
+        target.current?.focus({ preventScroll: true });
+      });
+    };
+    window.addEventListener(REQUEST_CALL_EVENT, onRequestCall);
+    return () => {
+      window.removeEventListener(REQUEST_CALL_EVENT, onRequestCall);
+      clearTimeout(focusTimer);
+    };
+  }, []);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -143,7 +175,9 @@ export default function ContactSection() {
       "Additional info:",
       formData.additionalInfo,
     ].join("\r\n");
-    const subject = `Portfolio enquiry from ${formData.name}`;
+    const subject = formData.requestCallback
+      ? `Call request from ${formData.name}`
+      : `Portfolio enquiry from ${formData.name}`;
     const mailtoUrl = `mailto:${siteConfig.email}?subject=${encodeURIComponent(
       subject
     )}&body=${encodeURIComponent(body)}`;
@@ -187,6 +221,7 @@ export default function ContactSection() {
               </label>
               <input
                 type="text"
+                ref={nameRef}
                 id="name"
                 name="name"
                 autoComplete="name"
@@ -204,6 +239,7 @@ export default function ContactSection() {
               </label>
               <input
                 type="email"
+                ref={emailRef}
                 id="email"
                 name="email"
                 autoComplete="email"
@@ -236,16 +272,26 @@ export default function ContactSection() {
                 </select>
                 <input
                   type="tel"
+                  ref={phoneRef}
                   id="phone"
                   name="phone"
                   autoComplete="tel-national"
                   inputMode="tel"
                   value={formData.phone}
                   onChange={handleChange}
+                  required={formData.requestCallback}
+                  aria-describedby={
+                    formData.requestCallback ? "phone-hint" : undefined
+                  }
                   className={`${inputClass} flex-1 min-w-0 h-14`}
                   placeholder="Phone number"
                 />
               </div>
+              {formData.requestCallback && (
+                <p id="phone-hint" className="text-sm text-accent-muted mt-2">
+                  Needed so I can call you back
+                </p>
+              )}
             </div>
 
             <div {...textHover}>
@@ -269,6 +315,7 @@ export default function ContactSection() {
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
+                ref={callbackRef}
                 id="requestCallback"
                 name="requestCallback"
                 checked={formData.requestCallback}
