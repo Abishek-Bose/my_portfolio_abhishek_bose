@@ -3,6 +3,8 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import CustomCursor from "@/components/CustomCursor";
 import ClientProviders from "@/components/ClientProviders";
+import { siteConfig } from "@/lib/data";
+import { PERSON_NAME, baseOpenGraph } from "@/lib/seo";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -26,18 +28,22 @@ const robotoFlex = Roboto_Flex({
 });
 
 export const metadata = {
-  // The live origin: social images and og:url resolve against it, so a link
-  // preview fetches its image from here. abishekbose.in is the primary domain
-  // in Vercel (www redirects to it); keep the two in step if that ever changes.
-  metadataBase: new URL("https://abishekbose.in"),
+  // The live origin comes from siteConfig.siteUrl: social images and og:url
+  // resolve against it, so a link preview fetches its image from here.
+  // No alternates.canonical here: it would be inherited by every page that
+  // lacks its own (including the 404) and point them all at the home page.
+  // Each page sets its own canonical.
+  metadataBase: new URL(siteConfig.siteUrl),
   // Subpages set their own title; the template appends the brand.
   title: {
-    default: "Abhishek | Full Stack Developer",
-    template: "%s | Abhishek Bose",
+    default: `${PERSON_NAME} | Full Stack Developer`,
+    template: `%s | ${PERSON_NAME}`,
   },
   description:
-    "Portfolio of Abhishek — Full Stack Developer passionate about building scalable web applications and solving real-world problems through clean code.",
+    "Portfolio of Abhishek Bose, a Full Stack Developer who builds websites and CRMs for businesses: design, code and launch.",
   keywords: [
+    "Abhishek Bose",
+    "Abishek Bose",
     "Abhishek",
     "Full Stack Developer",
     "Software Developer",
@@ -46,19 +52,19 @@ export const metadata = {
     "Web Development",
     "Portfolio",
   ],
+  // The home page's share card. Subpages set their own openGraph, which
+  // replaces this one, so none of them claims to be the home page.
   openGraph: {
-    title: "Abhishek | Full Stack Developer",
+    ...baseOpenGraph,
+    title: `${PERSON_NAME} | Full Stack Developer`,
     description:
       "Full Stack Developer passionate about building scalable web applications and solving real-world problems.",
     url: "/",
-    siteName: "Abhishek Portfolio",
-    type: "website",
   },
+  // No title or description: Next copies them from each page's openGraph or
+  // metadata, so a subpage's card is not stuck with the home page's text.
   twitter: {
     card: "summary_large_image",
-    title: "Abhishek | Full Stack Developer",
-    description:
-      "Full Stack Developer passionate about building scalable web applications.",
   },
 };
 

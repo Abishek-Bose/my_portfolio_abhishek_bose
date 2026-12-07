@@ -1,4 +1,8 @@
 export const siteConfig = {
+  // The live origin, with no trailing slash. abishekbose.in is the primary
+  // domain in Vercel (www redirects to it). Metadata, the sitemap and robots.txt
+  // all build their absolute URLs from this, so change it here only.
+  siteUrl: "https://abishekbose.in",
   name: "Abhishek",
   fullName: "ABHISHEK BOSE",
   heroName: "Abhishek",
