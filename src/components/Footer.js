@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { siteConfig } from "@/lib/data";
+import VisitorCount from "@/components/VisitorCount";
 import { useCursorHover, useMagnetic } from "@/lib/CursorContext";
 
 const linkClass =
@@ -73,6 +74,8 @@ export default function Footer() {
           &copy; {new Date().getFullYear()}
         </p>
       </div>
+
+      <VisitorCount className="max-w-7xl mx-auto px-6 md:px-12 pb-8 md:pb-10" />
     </footer>
   );
 }
