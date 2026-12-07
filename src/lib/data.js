@@ -107,14 +107,17 @@ export const projects = [
     description:
       "Designed and developed a professional law firm website with multi-jurisdiction support across Kolkata and Delhi, practice area pages, and team profiles.",
     url: null,
-    animation: "/images/web3.json",
+    // A screen recording of the site, shown in place of a screenshot.
+    video: "/videos/demo-and-co.mp4",
+    poster: "/images/projects/demo-and-co.webp",
   },
   {
     title: "Oxford Stone Clinic",
     description:
       "Created a healthcare platform for Dr. Demo Bose's urology practice, featuring appointment booking, robotic surgery information, and patient resources.",
     url: null,
-    animation: "/images/web6.json",
+    video: "/videos/oxford-stone-clinic.mp4",
+    poster: "/images/projects/oxford-stone-clinic.webp",
   },
   {
     title: "Bizotic Technologies",

@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import Lottie from "lottie-react";
 import { projects } from "@/lib/data";
 import SectionReveal from "./SectionReveal";
+import ProjectVideo from "./ProjectVideo";
 import { useCursor } from "@/lib/CursorContext";
 import { useIsMobile } from "@/lib/useMediaQuery";
 import { revealViewport } from "@/lib/reveal";
@@ -36,17 +35,7 @@ function getHostname(url) {
 
 function ProjectCard({ project, index, total }) {
   const { setCursorType, setCursorTarget } = useCursor();
-  const [animationData, setAnimationData] = useState(null);
   const isMobile = useIsMobile();
-
-  useEffect(() => {
-    if (project.animation) {
-      fetch(project.animation)
-        .then((res) => res.json())
-        .then((data) => setAnimationData(data))
-        .catch(() => setAnimationData(null));
-    }
-  }, [project.animation]);
 
   const handleMouseEnter = (e) => {
     setCursorType("project");
@@ -62,6 +51,8 @@ function ProjectCard({ project, index, total }) {
   const linkProps = project.url
     ? { href: project.url, target: "_blank", rel: "noopener noreferrer" }
     : {};
+  // The "View" cursor promises a click, so cards without a link skip it.
+  const showViewCursor = !isMobile && Boolean(project.url);
 
   return (
     <Card
@@ -74,8 +65,8 @@ function ProjectCard({ project, index, total }) {
         delay: (index % 2) * 0.1,
         ease: "easeOut",
       }}
-      onMouseEnter={!isMobile ? handleMouseEnter : undefined}
-      onMouseLeave={!isMobile ? handleMouseLeave : undefined}
+      onMouseEnter={showViewCursor ? handleMouseEnter : undefined}
+      onMouseLeave={showViewCursor ? handleMouseLeave : undefined}
       className={`group block ${getSpanClass(index, total)}`}
     >
       <div className="relative overflow-hidden rounded-sm bg-dark-tertiary aspect-[16/10] lg:aspect-auto lg:h-[clamp(260px,30vw,480px)]">
@@ -88,11 +79,11 @@ function ProjectCard({ project, index, total }) {
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             style={{ objectPosition: project.imagePosition || "left top" }}
           />
-        ) : animationData ? (
-          <Lottie
-            animationData={animationData}
-            loop
-            autoplay
+        ) : project.video ? (
+          <ProjectVideo
+            src={project.video}
+            poster={project.poster}
+            title={project.title}
             className="w-full h-full object-contain p-6 lg:p-10 opacity-80 group-hover:opacity-100 transition-opacity duration-500"
           />
         ) : (
@@ -104,9 +95,9 @@ function ProjectCard({ project, index, total }) {
         {project.url && (
           <span
             aria-hidden="true"
-            className="absolute top-3 right-3 bg-ink/80 text-white text-xs px-3 py-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            className="absolute top-3 right-3 bg-ink/80 text-white font-mono text-[11px] uppercase tracking-wider px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
           >
-            Visit site &#8599;
+            [Visit site &#8599;]
           </span>
         )}
       </div>
