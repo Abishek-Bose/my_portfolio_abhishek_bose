@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import SectionReveal from "./SectionReveal";
+import StackMark from "./StackMark";
 import { useCursorHover, useMagnetic } from "@/lib/CursorContext";
 import { REQUEST_CALL_EVENT } from "@/lib/contactEvents";
 import { revealViewport } from "@/lib/reveal";
@@ -196,7 +197,16 @@ export default function ContactSection() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
           <SectionReveal>
             <h2 className="text-display font-medium leading-tight">
-              Let&apos;s Talk
+              {/* nowrap keeps the mark glued to "Let's", so it never starts a
+                  line. The lg half-width column fits the full phrase only
+                  around 1100-1300px, so "Talk" always takes its own line there
+                  instead of jumping between layouts as the window resizes.
+                  Real spaces keep the accessible text "Let's Talk". */}
+              <span className="whitespace-nowrap">
+                Let&apos;s{" "}
+                <StackMark className="inline-block h-[0.95em] w-auto align-baseline mx-[0.04em]" />
+              </span>{" "}
+              <span className="lg:block">Talk</span>
               <span className="block" aria-hidden="true">
                 {"\u2192"}
               </span>
