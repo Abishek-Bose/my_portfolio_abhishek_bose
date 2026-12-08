@@ -48,14 +48,16 @@ export default function PlayPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3, ease: "easeOut" }}
-          className="mt-12 flex items-center justify-between border-b border-border"
+          className="mt-12 flex items-start sm:items-center justify-between border-b border-border"
         >
-          <div className="flex items-center gap-2">
+          {/* 2x2 grid under sm so all four tabs fit; cells hug their labels so the
+              underline stays under the text. Flex row from sm up as before */}
+          <div className="grid grid-cols-[repeat(2,max-content)] justify-items-start sm:flex sm:items-center sm:gap-2">
             {GAMES.map((g) => (
               <button
                 key={g.id}
                 onClick={() => setActive(g.id)}
-                className={`relative px-5 py-3 text-sm tracking-wider transition-colors ${
+                className={`relative px-2 sm:px-5 py-3 text-xs sm:text-sm tracking-wider transition-colors ${
                   active === g.id ? "text-accent" : "text-accent-muted hover:text-white"
                 }`}
               >
@@ -69,11 +71,12 @@ export default function PlayPage() {
               </button>
             ))}
           </div>
+          {/* Taller under sm so the tap target matches the 40px tabs */}
           <button
             onClick={toggleMute}
             aria-label={muted ? "Unmute sound" : "Mute sound"}
             title={muted ? "Unmute" : "Mute"}
-            className="px-3 py-2 text-accent-muted hover:text-accent transition-colors"
+            className="px-3 py-3 sm:py-2 text-accent-muted hover:text-accent transition-colors"
           >
             {muted ? (
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
