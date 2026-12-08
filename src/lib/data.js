@@ -12,7 +12,7 @@ export const siteConfig = {
     "I build websites and CRMs for businesses. Design, code and launch, all done by me.",
   // Shown as plain text beside the title in the hero. Update it as bookings
   // change; set it to "" to hide it while fully booked.
-  availability: "Taking new projects from Jan 2027",
+  availability: "Available now",
   // A Cal.com / Calendly link. While empty, the hero's "[Book a call]" opens the
   // contact form with "Call me back" ticked instead.
   bookingUrl: "",
