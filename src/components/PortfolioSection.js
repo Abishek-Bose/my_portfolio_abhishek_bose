@@ -4,7 +4,6 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { projects } from "@/lib/data";
 import SectionReveal from "./SectionReveal";
-import ProjectVideo from "./ProjectVideo";
 import { useCursor } from "@/lib/CursorContext";
 import { useIsMobile } from "@/lib/useMediaQuery";
 import { revealViewport } from "@/lib/reveal";
@@ -78,13 +77,6 @@ function ProjectCard({ project, index, total }) {
             sizes="(min-width: 1024px) 60vw, (min-width: 768px) 50vw, 100vw"
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             style={{ objectPosition: project.imagePosition || "left top" }}
-          />
-        ) : project.video ? (
-          <ProjectVideo
-            src={project.video}
-            poster={project.poster}
-            title={project.title}
-            className="w-full h-full object-contain p-6 lg:p-10 opacity-80 group-hover:opacity-100 transition-opacity duration-500"
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center text-accent/20 text-6xl font-bold">

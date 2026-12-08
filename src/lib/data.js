@@ -111,23 +111,6 @@ export const projects = [
     image: "/images/projects/sakrat-infra.webp",
   },
   {
-    title: "Demo & Co. Advocates",
-    description:
-      "Designed and developed a professional law firm website with multi-jurisdiction support across Kolkata and Delhi, practice area pages, and team profiles.",
-    url: null,
-    // A screen recording of the site, shown in place of a screenshot.
-    video: "/videos/demo-and-co.mp4",
-    poster: "/images/projects/demo-and-co.webp",
-  },
-  {
-    title: "Oxford Stone Clinic",
-    description:
-      "Created a healthcare platform for Dr. Demo Bose's urology practice, featuring appointment booking, robotic surgery information, and patient resources.",
-    url: null,
-    video: "/videos/oxford-stone-clinic.mp4",
-    poster: "/images/projects/oxford-stone-clinic.webp",
-  },
-  {
     title: "Bizotic Technologies",
     description:
       "Website and client portal for an IT services company: service showcases, pricing, portfolio and consultation booking.",
