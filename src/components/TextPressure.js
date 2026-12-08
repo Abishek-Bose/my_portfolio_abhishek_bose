@@ -3,10 +3,12 @@
 import { useEffect, useRef } from "react";
 
 // Font-size budget per letter, in em. Measured in Chrome on Roboto Flex caps
-// ("ABHISHEK"): the word is ~4.12em wide at rest, ~4.80em at the widest state
-// the cursor can reach and ~4.98em at the reduced-motion static setting.
-// 0.63em x 8 letters = 5.04em, so every state fits while the rest state still
-// fills ~82% of the width (justify-between spreads the slack).
+// ("ABISHEK"): ~0.50em per letter at rest, ~0.59em at the widest state the
+// cursor can reach and ~0.61em at the reduced-motion static setting. 0.63em
+// per letter keeps every state inside the width while the rest state fills
+// ~79% of it (justify-between spreads the slack). Fit depends on which letters
+// the word has, not just how many: re-measure if the name changes, since wide
+// letters such as M or W may need a bigger budget.
 const CHAR_WIDTH_EM = 0.63;
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));

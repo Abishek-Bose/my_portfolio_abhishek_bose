@@ -3,8 +3,9 @@ import { siteConfig } from "@/lib/data";
 // Search-engine helpers shared by the root metadata, the sitemap, robots.txt
 // and the home page's structured data.
 
-// The name people search for. siteConfig.fullName is upper-case for display.
-export const PERSON_NAME = "Abhishek Bose";
+// The real spelling, as on the domain, GitHub and LinkedIn. siteConfig.fullName
+// is upper-case for display.
+export const PERSON_NAME = "Abishek Bose";
 
 // Every public page, in the order the sitemap lists them. When a page is added
 // under src/app, add it here too, or the sitemap will not tell Google about it.
@@ -33,13 +34,13 @@ export function absoluteUrl(path = "/") {
 }
 
 // schema.org Person for the home page: whose site this is, the other spelling
-// of the name (the domain and GitHub use "Abishek"), and the profiles that
+// of the name (many people add an "h" when searching), and the profiles that
 // belong to the same person.
 export const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: PERSON_NAME,
-  alternateName: "Abishek Bose",
+  alternateName: "Abhishek Bose",
   jobTitle: siteConfig.title,
   url: siteConfig.siteUrl,
   sameAs: Object.values(siteConfig.socials),

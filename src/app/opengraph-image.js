@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 // twitter-image.js reuses this image but declares its own copy of these
 // exports; keep the two files in sync.
-export const alt = "Abhishek Bose - Full Stack Developer";
+export const alt = "Abishek Bose - Full Stack Developer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -28,7 +28,8 @@ export default function Image() {
           style={{
             display: "flex",
             marginTop: 24,
-            // Name renders ~7.3x font-size wide; 128px keeps it on one line
+            // Name renders at most ~7.3x font-size wide (measured with the longer
+            // spelling, so it is a safe bound); 128px keeps it on one line
             // inside the 1040px content box.
             fontSize: 128,
             whiteSpace: "nowrap",
@@ -41,7 +42,7 @@ export default function Image() {
             WebkitTextStroke: "3px #57c122",
           }}
         >
-          ABHISHEK BOSE
+          ABISHEK BOSE
         </div>
         <div style={{ display: "flex", marginTop: 32, fontSize: 56, color: "#e7e9ec" }}>
           Full Stack Developer

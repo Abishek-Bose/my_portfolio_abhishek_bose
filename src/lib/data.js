@@ -3,9 +3,9 @@ export const siteConfig = {
   // domain in Vercel (www redirects to it). Metadata, the sitemap and robots.txt
   // all build their absolute URLs from this, so change it here only.
   siteUrl: "https://abishekbose.in",
-  name: "Abhishek",
-  fullName: "ABHISHEK BOSE",
-  heroName: "Abhishek",
+  name: "Abishek",
+  fullName: "ABISHEK BOSE",
+  heroName: "Abishek",
   title: "Full Stack Developer",
   // The hero's one-line offer to clients: what gets built, and for whom.
   tagline:

@@ -72,7 +72,7 @@ export default function HeroSection() {
     };
   }, [isMobile]);
 
-  const displayName = siteConfig.heroName?.toUpperCase() || "ABHISHEK";
+  const displayName = siteConfig.heroName?.toUpperCase() || "ABISHEK";
   const { availability, bookingUrl } = siteConfig;
 
   const secondaryProps = bookingUrl

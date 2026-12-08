@@ -40,11 +40,11 @@ export const metadata = {
     template: `%s | ${PERSON_NAME}`,
   },
   description:
-    "Portfolio of Abhishek Bose, a Full Stack Developer who builds websites and CRMs for businesses: design, code and launch.",
+    "Portfolio of Abishek Bose, a Full Stack Developer who builds websites and CRMs for businesses: design, code and launch.",
   keywords: [
-    "Abhishek Bose",
     "Abishek Bose",
-    "Abhishek",
+    "Abhishek Bose",
+    "Abishek",
     "Full Stack Developer",
     "Software Developer",
     "React",
