@@ -31,27 +31,27 @@ export const siteConfig = {
 export const services = [
   {
     number: "01",
-    title: "Strategic Development",
+    title: "Business Websites",
     description:
-      "Align technical decisions with business objectives to deliver maximum impact.",
+      "Fast, search-friendly websites that explain what you do and turn visitors into enquiries.",
   },
   {
     number: "02",
-    title: "Scalable Architecture",
+    title: "Custom CRMs",
     description:
-      "Design systems that grow with your success and handle increasing demands.",
+      "Leads, bookings, staff and reports in one place, built around the way your team already works.",
   },
   {
     number: "03",
-    title: "Quality Assurance",
+    title: "Design to Launch",
     description:
-      "Deliver code that works reliably, performs efficiently, and stands the test of time.",
+      "Layout, code, domain and hosting handled by one person, from the first sketch to the live site.",
   },
   {
     number: "04",
-    title: "Reliable Delivery",
+    title: "Care After Launch",
     description:
-      "Establish standards that ensure maintainable, scalable, and production-ready code.",
+      "Fixes, updates and new features once you are live, so the site keeps up as the business grows.",
   },
 ];
 
@@ -218,7 +218,7 @@ export const experience = [
         url: "https://www.qboxsciences.in/",
       },
       {
-        name: "Inkosathi",
+        name: "Inkosathi Global Connect",
         detail:
           "A website for a Korea-focused education and travel company: Korean-language courses, study and work consultancy, tours and Korean products.",
         tech: ["Next.js", "React", "Tailwind CSS"],
@@ -236,4 +236,4 @@ export const experience = [
 ];
 
 export const marqueeText =
-  "GREAT PRODUCTS ARE MADE WHEN STRATEGY + PRECISION WORKS TOGETHER";
+  "GREAT PRODUCTS ARE MADE WHEN STRATEGY + PRECISION WORK TOGETHER";

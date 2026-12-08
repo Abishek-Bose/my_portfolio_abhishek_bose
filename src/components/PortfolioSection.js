@@ -7,6 +7,7 @@ import SectionReveal from "./SectionReveal";
 import { useCursor } from "@/lib/CursorContext";
 import { useIsMobile } from "@/lib/useMediaQuery";
 import { revealViewport } from "@/lib/reveal";
+import { projectTech } from "@/lib/projectTech";
 
 // Literal class names so Tailwind can see them at build time.
 const SPAN_CLASSES = {
@@ -52,6 +53,7 @@ function ProjectCard({ project, index, total }) {
     : {};
   // The "View" cursor promises a click, so cards without a link skip it.
   const showViewCursor = !isMobile && Boolean(project.url);
+  const tech = projectTech(project.title);
 
   return (
     <Card
@@ -101,6 +103,12 @@ function ProjectCard({ project, index, total }) {
         <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-xl">
           {project.description}
         </p>
+        {tech.length > 0 && (
+          <p className="font-mono text-xs uppercase tracking-wider text-accent-muted mt-3">
+            <span className="sr-only">Built with: </span>
+            {tech.join(" / ")}
+          </p>
+        )}
         {project.url && (
           <p className="text-xs font-mono text-accent-muted mt-2">
             {getHostname(project.url)} &#8599;

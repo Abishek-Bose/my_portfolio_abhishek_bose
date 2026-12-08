@@ -49,7 +49,7 @@ function getVisitorId() {
 }
 
 function format(count) {
-  return String(count).padStart(4, "0");
+  return count.toLocaleString("en-IN");
 }
 
 export default function VisitorCount({ className = "" }) {

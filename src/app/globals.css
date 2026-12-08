@@ -44,7 +44,7 @@
   --font-mono: var(--font-jetbrains-mono);
 }
 
-/* Section-scale display type shared by the big headings (Transformation,
+/* Section-scale display type shared by the big headings (Services,
    A Selection of My Works, Let's Talk): ~128px on a 1536px screen, never below
    44px on phones. A utility (not a plain class) so variants like lg: work. */
 @utility text-display {

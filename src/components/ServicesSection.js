@@ -17,17 +17,14 @@ export default function ServicesSection() {
             <span className="uppercase text-accent-muted text-sm sm:text-lg lg:text-2xl mb-4 lg:mb-0 lg:mt-10">
               What I do
             </span>
-            {/* One unbreakable ~7.9em word: at the 44px display minimum it
-                overflows phones narrower than ~395px, so below sm it is sized
-                to the content width instead (viewport minus px-6, / 8em). */}
-            <h2 className="uppercase text-display max-sm:text-[length:min(2.75rem,calc((100vw_-_3rem)/8))] font-medium tracking-tighter text-white text-center lg:text-right">
-              Transformation
+            <h2 className="uppercase text-display font-medium tracking-tighter text-white text-center lg:text-right">
+              Services
             </h2>
           </div>
           <p className="ml-auto max-w-3xl text-center lg:text-right text-lg sm:text-xl lg:text-3xl font-medium text-foreground mt-6">
-            From a blank repo to a production launch, I turn complex
-            requirements into software that is fast, dependable and easy to
-            grow.
+            You tell me how your business runs. I build the website that
+            brings in enquiries and the CRM that keeps track of them, then stay
+            on to keep both working.
           </p>
         </SectionReveal>
 
@@ -51,7 +48,7 @@ export default function ServicesSection() {
               </span>
               <div>
                 <p className="text-sm lg:text-base text-[#5f6368] mb-2">
-                  {`Transformation ${service.number}`}
+                  {`Service ${service.number}`}
                 </p>
                 <h3 className="text-2xl sm:text-4xl lg:text-6xl font-semibold tracking-wide text-[#161616]">
                   {service.title}
