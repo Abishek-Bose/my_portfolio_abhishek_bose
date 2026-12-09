@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, Fragment } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "framer-motion";
@@ -8,29 +8,13 @@ import { siteConfig } from "@/lib/data";
 import { useCursorHover } from "@/lib/CursorContext";
 import { requestCall } from "@/lib/contactEvents";
 import TextPressure from "./TextPressure";
+import { HERO_REVEAL, revealDelay } from "@/lib/heroReveal";
 import { useIsMobile, useMediaQuery } from "@/lib/useMediaQuery";
 
 // The Spline runtime is a ~1.9MB WebGL bundle that touches `window` on import,
 // so it stays out of the server render and off the initial client bundle. The
 // decision to render it is made below, BEFORE this import is triggered.
 const HeroSpline = dynamic(() => import("./HeroSpline"), { ssr: false });
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.15, delayChildren: 0.3 },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.8, ease: "easeOut" },
-  },
-};
 
 export default function HeroSection() {
   const sectionRef = useRef(null);
@@ -97,41 +81,71 @@ export default function HeroSection() {
       {showSpline && <HeroSpline />}
 
       <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
         className="w-full relative z-10 flex flex-col max-w-7xl mx-auto px-6 md:px-12 mt-20"
         style={isMobile ? { y: scrollParallaxY, opacity: scrollOpacity } : undefined}
       >
         {/* Greeting */}
-        <motion.p
-          variants={itemVariants}
-          className="text-white text-2xl md:text-3xl font-medium mb-4"
-        >
-          {"Hi, I'm"}
-        </motion.p>
+        <p className="text-white text-2xl md:text-3xl font-medium mb-4">
+          <span className="reveal-mask">
+            <span className="reveal-rise" style={revealDelay(HERO_REVEAL.greeting)}>
+              {"Hi, I'm"}
+            </span>
+          </span>
+        </p>
 
         {/* Giant name — letters react to the cursor (see TextPressure) */}
-        <motion.div variants={itemVariants}>
-          <TextPressure text={displayName} />
-        </motion.div>
+        <div>
+          <TextPressure text={displayName} reveal />
+        </div>
 
         {/* Bottom: Split Content */}
-        <motion.div
-          variants={itemVariants}
+        <div
           className="flex flex-col md:flex-row justify-between items-start md:items-end w-full mt-8 md:mt-10 gap-10 md:gap-8"
         >
           {/* Left: what I do, for whom, and how to start */}
           <div className="flex flex-col gap-4 text-white max-w-2xl w-full">
             <p className="flex flex-wrap gap-x-6 gap-y-1 text-sm uppercase tracking-widest text-accent-muted">
-              <span>{siteConfig.title}</span>
-              {availability && <span>{availability}</span>}
+              <span className="reveal-mask">
+                <span className="reveal-rise" style={revealDelay(HERO_REVEAL.meta)}>
+                  {siteConfig.title}
+                </span>
+              </span>
+              {availability && (
+                <span className="reveal-mask">
+                  <span
+                    className="reveal-rise"
+                    style={revealDelay(HERO_REVEAL.meta + HERO_REVEAL.metaStep)}
+                  >
+                    {availability}
+                  </span>
+                </span>
+              )}
             </p>
             <p className="text-2xl md:text-3xl font-medium text-balance">
-              {siteConfig.tagline}
+              {/* Screen readers drop the spaces between the word spans, so
+                  they get the sentence whole and the words are hidden. */}
+              <span className="sr-only">{siteConfig.tagline}</span>
+              <span aria-hidden="true">
+                {siteConfig.tagline.split(" ").map((word, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && " "}
+                    <span className="reveal-mask">
+                      <span
+                        className="reveal-rise"
+                        style={revealDelay(HERO_REVEAL.tagline + i * HERO_REVEAL.wordStep)}
+                      >
+                        {word}
+                      </span>
+                    </span>
+                  </Fragment>
+                ))}
+              </span>
             </p>
             {/* Bracket links, like the rest of the site's navigation. */}
-            <div className="flex flex-wrap gap-x-8 gap-y-3 mt-2 text-2xl md:text-3xl font-medium tracking-wide">
+            <div
+              className="reveal-fade flex flex-wrap gap-x-8 gap-y-3 mt-2 text-2xl md:text-3xl font-medium tracking-wide"
+              style={revealDelay(HERO_REVEAL.actions)}
+            >
               <a
                 href="#contact"
                 className="text-accent hover:text-white active:text-white transition-colors"
@@ -150,7 +164,10 @@ export default function HeroSection() {
           </div>
 
           {/* Right: about page */}
-          <div className="flex flex-col items-start md:items-end gap-3 text-white">
+          <div
+            className="reveal-fade flex flex-col items-start md:items-end gap-3 text-white"
+            style={revealDelay(HERO_REVEAL.actions + HERO_REVEAL.actionsStep)}
+          >
             <Link
               href="/about-me"
               className="text-2xl md:text-3xl font-medium tracking-wide hover:text-accent active:text-accent transition-colors"
@@ -159,7 +176,7 @@ export default function HeroSection() {
               {`[\u2192 Know more about me]`}
             </Link>
           </div>
-        </motion.div>
+        </div>
       </motion.div>
     </section>
   );

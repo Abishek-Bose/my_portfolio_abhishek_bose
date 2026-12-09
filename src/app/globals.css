@@ -105,6 +105,98 @@ body {
   animation: marquee 20s linear infinite;
 }
 
+/* --- Hero type reveal -------------------------------------------------------
+   Plain CSS, so it starts with the first paint instead of waiting for the
+   JavaScript to load: holding the hero copy at opacity 0 until hydration is
+   what pushed phone LCP past 6s. Start times live in src/lib/heroReveal.js and
+   arrive as an inline animation-delay. Fill mode is `backwards` only: before
+   its delay an element waits in its start state, and once finished the
+   animation lets go, so inline styles (the name's cursor-driven weight) take
+   over again. */
+
+/* The window a line rises through. It clips below only, so the name's slanted
+   and widened letters are never cut at the sides. overflow: clip is not a
+   scroll container, so an inline-block keeps its normal text baseline. */
+.reveal-mask {
+  display: inline-block;
+  overflow-x: visible;
+  overflow-y: clip;
+}
+
+/* A word or line rising into its mask. */
+.reveal-rise {
+  display: inline-block;
+  animation: reveal-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes reveal-rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+/* A letter of the name: rises in heavy and wide, holds, then relaxes into
+   whatever weight its inline style holds. Two animations, not one, so the rise
+   runs on the compositor: Chrome cannot composite font-variation-settings, and
+   an animation that touches it runs wholly on the main thread, which is busy
+   hydrating at this point. The rise lasts 45% of the punch, so a letter lands
+   just as it starts to relax. The punch leaves out its last keyframe on
+   purpose, so it eases into the live value the cursor effect writes rather
+   than a fixed one. --punch is set per letter by TextPressure. */
+.reveal-letter {
+  animation:
+    reveal-rise 0.54s cubic-bezier(0.16, 1, 0.3, 1) backwards,
+    reveal-punch 1.2s backwards;
+}
+
+@keyframes reveal-punch {
+  0% {
+    font-variation-settings: var(--punch);
+  }
+  45% {
+    font-variation-settings: var(--punch);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+}
+
+/* Links and smaller blocks: a short fade up, last in the sequence. */
+.reveal-fade {
+  animation: reveal-fade 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Without overflow: clip (Safari before 16) the masks hide nothing, so words
+   and letters would be seen rising through the lines below them. Show them at
+   rest there instead. The fade needs no mask, so it stays. */
+@supports not (overflow: clip) {
+  .reveal-rise,
+  .reveal-letter {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-rise,
+  .reveal-letter,
+  .reveal-fade {
+    animation: none;
+  }
+
+  /* TextPressure writes its static reduced-motion setting (--still) only once
+     the JavaScript runs. Show it from the first paint, so the name does not
+     change weight and width when the page hydrates. !important outranks the
+     inline rest value from the server HTML. */
+  .reveal-letter {
+    font-variation-settings: var(--still) !important;
+  }
+}
+
 /* Selection styling */
 ::selection {
   background: rgba(87, 193, 34, 0.25);
