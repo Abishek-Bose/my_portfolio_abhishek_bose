@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sReveal, sFlag, sBoom, sMineWin } from "@/lib/sound";
 import { usePersistentNumber } from "@/lib/usePersistentNumber";
+import { useIsMobile } from "@/lib/useMediaQuery";
 
-const ROWS = 10;
-const COLS = 10;
-const MINES = 15;
+// Phones get a smaller board so cells are big enough to tap. The desktop key
+// stays "minesweeper-best" so existing bests survive.
+const DESKTOP_SIZE = { rows: 10, cols: 10, mines: 15, bestKey: "minesweeper-best" };
+const MOBILE_SIZE = { rows: 8, cols: 8, mines: 10, bestKey: "minesweeper-best-8x8" };
 
 // Low counts sit in the brand ramp, high counts escalate into warning hues —
 // adjacent numbers must stay tellable apart at a glance, so hue moves every step.
@@ -21,9 +23,9 @@ const NUM_COLORS = {
   8: "#ff4499",
 };
 
-const makeEmptyBoard = () =>
-  Array.from({ length: ROWS }, (_, r) =>
-    Array.from({ length: COLS }, (_, c) => ({
+const makeEmptyBoard = ({ rows, cols }) =>
+  Array.from({ length: rows }, (_, r) =>
+    Array.from({ length: cols }, (_, c) => ({
       r,
       c,
       mine: false,
@@ -33,28 +35,28 @@ const makeEmptyBoard = () =>
     }))
   );
 
-const inBounds = (r, c) => r >= 0 && r < ROWS && c >= 0 && c < COLS;
+const inBounds = (size, r, c) => r >= 0 && r < size.rows && c >= 0 && c < size.cols;
 
-const neighborsOf = (r, c) => {
+const neighborsOf = (size, r, c) => {
   const out = [];
   for (let dr = -1; dr <= 1; dr++) {
     for (let dc = -1; dc <= 1; dc++) {
       if (dr === 0 && dc === 0) continue;
-      if (inBounds(r + dr, c + dc)) out.push([r + dr, c + dc]);
+      if (inBounds(size, r + dr, c + dc)) out.push([r + dr, c + dc]);
     }
   }
   return out;
 };
 
-const placeMines = (board, safeR, safeC) => {
+const placeMines = (size, board, safeR, safeC) => {
   // Don't place a mine on or adjacent to the first clicked cell
   const forbidden = new Set();
   forbidden.add(`${safeR},${safeC}`);
-  neighborsOf(safeR, safeC).forEach(([r, c]) => forbidden.add(`${r},${c}`));
+  neighborsOf(size, safeR, safeC).forEach(([r, c]) => forbidden.add(`${r},${c}`));
 
   const candidates = [];
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
+  for (let r = 0; r < size.rows; r++) {
+    for (let c = 0; c < size.cols; c++) {
       if (!forbidden.has(`${r},${c}`)) candidates.push([r, c]);
     }
   }
@@ -64,7 +66,7 @@ const placeMines = (board, safeR, safeC) => {
     const j = Math.floor(Math.random() * (i + 1));
     [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
   }
-  const chosen = candidates.slice(0, MINES);
+  const chosen = candidates.slice(0, size.mines);
 
   const next = board.map((row) => row.map((cell) => ({ ...cell })));
   chosen.forEach(([r, c]) => {
@@ -72,10 +74,10 @@ const placeMines = (board, safeR, safeC) => {
   });
 
   // Compute neighbor counts
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
+  for (let r = 0; r < size.rows; r++) {
+    for (let c = 0; c < size.cols; c++) {
       if (next[r][c].mine) continue;
-      next[r][c].neighbors = neighborsOf(r, c).filter(
+      next[r][c].neighbors = neighborsOf(size, r, c).filter(
         ([nr, nc]) => next[nr][nc].mine
       ).length;
     }
@@ -83,7 +85,7 @@ const placeMines = (board, safeR, safeC) => {
   return next;
 };
 
-const floodReveal = (board, r, c) => {
+const floodReveal = (size, board, r, c) => {
   const next = board.map((row) => row.map((cell) => ({ ...cell })));
   const stack = [[r, c]];
   while (stack.length) {
@@ -92,7 +94,7 @@ const floodReveal = (board, r, c) => {
     if (cell.revealed || cell.flagged || cell.mine) continue;
     cell.revealed = true;
     if (cell.neighbors === 0) {
-      neighborsOf(cr, cc).forEach(([nr, nc]) => {
+      neighborsOf(size, cr, cc).forEach(([nr, nc]) => {
         if (!next[nr][nc].revealed) stack.push([nr, nc]);
       });
     }
@@ -105,9 +107,9 @@ const revealAllMines = (board) =>
     row.map((cell) => (cell.mine ? { ...cell, revealed: true } : cell))
   );
 
-const checkWin = (board) => {
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
+const checkWin = (size, board) => {
+  for (let r = 0; r < size.rows; r++) {
+    for (let c = 0; c < size.cols; c++) {
       const cell = board[r][c];
       if (!cell.mine && !cell.revealed) return false;
     }
@@ -116,12 +118,17 @@ const checkWin = (board) => {
 };
 
 export default function Minesweeper() {
-  const [board, setBoard] = useState(makeEmptyBoard);
+  const isMobile = useIsMobile();
+  const wantedSize = isMobile ? MOBILE_SIZE : DESKTOP_SIZE;
+  // The size the current board was built with; it only follows the viewport
+  // while no game is in progress, so rotating a tablet mid-game keeps the game.
+  const [size, setSize] = useState(DESKTOP_SIZE);
+  const [board, setBoard] = useState(() => makeEmptyBoard(DESKTOP_SIZE));
   const [started, setStarted] = useState(false);
   const [gameState, setGameState] = useState("playing"); // playing | won | lost
-  const [flagsLeft, setFlagsLeft] = useState(MINES);
+  const [flagsLeft, setFlagsLeft] = useState(DESKTOP_SIZE.mines);
   const [elapsed, setElapsed] = useState(0);
-  const [best, setBest] = usePersistentNumber("minesweeper-best", null);
+  const [best, setBest] = usePersistentNumber(size.bestKey, null);
   const startTime = useRef(null);
   const longPressTimer = useRef(null);
   const longPressFired = useRef(false);
@@ -137,11 +144,20 @@ export default function Minesweeper() {
     return () => clearInterval(id);
   }, [gameState, started]);
 
+  // Adjust state during render (not in an effect) when the viewport changes
+  // before the first reveal, e.g. hydration flipping desktop -> phone.
+  if (!started && size !== wantedSize) {
+    setSize(wantedSize);
+    setBoard(makeEmptyBoard(wantedSize));
+    setFlagsLeft(wantedSize.mines);
+  }
+
   const reset = () => {
-    setBoard(makeEmptyBoard());
+    setSize(wantedSize);
+    setBoard(makeEmptyBoard(wantedSize));
     setStarted(false);
     setGameState("playing");
-    setFlagsLeft(MINES);
+    setFlagsLeft(wantedSize.mines);
     setElapsed(0);
     startTime.current = null;
   };
@@ -152,7 +168,7 @@ export default function Minesweeper() {
       setBoard((prev) => {
         let working = prev;
         if (!started) {
-          working = placeMines(working, r, c);
+          working = placeMines(size, working, r, c);
           setStarted(true);
           startTime.current = Date.now();
         }
@@ -168,8 +184,8 @@ export default function Minesweeper() {
           );
         }
         sReveal();
-        const next = floodReveal(working, r, c);
-        if (checkWin(next)) {
+        const next = floodReveal(size, working, r, c);
+        if (checkWin(size, next)) {
           setGameState("won");
           sMineWin();
           const t = Math.floor((Date.now() - startTime.current) / 1000);
@@ -181,7 +197,7 @@ export default function Minesweeper() {
         return next;
       });
     },
-    [gameState, started, best, setBest]
+    [gameState, started, best, setBest, size]
   );
 
   const toggleFlag = useCallback(
@@ -258,8 +274,8 @@ export default function Minesweeper() {
         <div
           className="grid w-full h-full gap-[2px]"
           style={{
-            gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`,
-            gridTemplateRows: `repeat(${ROWS}, minmax(0, 1fr))`,
+            gridTemplateColumns: `repeat(${size.cols}, minmax(0, 1fr))`,
+            gridTemplateRows: `repeat(${size.rows}, minmax(0, 1fr))`,
           }}
         >
           {board.flat().map((cell) => {
