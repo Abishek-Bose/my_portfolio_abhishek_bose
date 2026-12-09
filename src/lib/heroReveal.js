@@ -10,8 +10,8 @@ export const HERO_REVEAL = {
   metaStep: 0.06, // second item on that line
   tagline: 0.65, // first word of the tagline
   wordStep: 0.03, // each following word
-  actions: 1.1, // the bracket links, left column
-  actionsStep: 0.08, // the right column's link
+  actions: 1.1, // the start and book-a-call links
+  actionsStep: 0.08, // the about-me link
 };
 
 // Inline style for one element. Fixed to two decimals so the server and the
