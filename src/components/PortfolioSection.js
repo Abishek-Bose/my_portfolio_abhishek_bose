@@ -8,6 +8,15 @@ import { useCursor } from "@/lib/CursorContext";
 import { useIsMobile } from "@/lib/useMediaQuery";
 import { revealViewport } from "@/lib/reveal";
 import { projectTech } from "@/lib/projectTech";
+import {
+  PROJECT_DIRECTIONS,
+  cinematicEntry,
+  cinematicLayer,
+  cinematicSettle,
+  cinematicWipe,
+  directionAt,
+  useCinematicSetup,
+} from "@/lib/cinematic";
 
 // Literal class names so Tailwind can see them at build time.
 const SPAN_CLASSES = {
@@ -25,6 +34,13 @@ function getSpanClass(index, total) {
   return SPAN_CLASSES[SPAN_PATTERN[index % SPAN_PATTERN.length]];
 }
 
+// The wiped frame starts fully clipped, and a fully clipped element never counts
+// as "in view", so its own whileInView would never fire. The card drives the
+// frame and the image through variants instead.
+function toVariants({ initial, whileInView, transition }) {
+  return { hidden: initial, shown: { ...whileInView, transition } };
+}
+
 function getHostname(url) {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -35,7 +51,11 @@ function getHostname(url) {
 
 function ProjectCard({ project, index, total }) {
   const { setCursorType, setCursorTarget } = useCursor();
+  // Live answer for the hover cursor; the entry uses the one fixed at mount.
   const isMobile = useIsMobile();
+  const { isMobile: entryMobile, reduced, mountKey } = useCinematicSetup();
+  const from = directionAt(PROJECT_DIRECTIONS, index);
+  const delay = (index % 2) * 0.12;
 
   const handleMouseEnter = (e) => {
     setCursorType("project");
@@ -57,29 +77,46 @@ function ProjectCard({ project, index, total }) {
 
   return (
     <Card
+      key={mountKey}
       {...linkProps}
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      variants={toVariants(
+        cinematicEntry(from, {
+          distance: entryMobile ? 40 : 120,
+          blur: 0,
+          delay,
+          reduced,
+        }),
+      )}
+      initial="hidden"
+      whileInView="shown"
       viewport={revealViewport(0.2)}
-      transition={{
-        duration: 0.5,
-        delay: (index % 2) * 0.1,
-        ease: "easeOut",
-      }}
       onMouseEnter={showViewCursor ? handleMouseEnter : undefined}
       onMouseLeave={showViewCursor ? handleMouseLeave : undefined}
       className={`group block ${getSpanClass(index, total)}`}
     >
-      <div className="relative overflow-hidden rounded-sm bg-dark-tertiary aspect-[16/10] lg:aspect-auto lg:h-[clamp(260px,30vw,480px)]">
+      <motion.div
+        variants={toVariants(
+          cinematicWipe(from, { delay: 0.12 + delay, reduced }),
+        )}
+        className="relative overflow-hidden rounded-sm bg-dark-tertiary aspect-[16/10] lg:aspect-auto lg:h-[clamp(260px,30vw,480px)]"
+      >
         {project.image ? (
-          <Image
-            src={project.image}
-            alt={`${project.title} website screenshot`}
-            fill
-            sizes="(min-width: 1024px) 60vw, (min-width: 768px) 50vw, 100vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-            style={{ objectPosition: project.imagePosition || "left top" }}
-          />
+          // Own wrapper so the push-in does not fight the Image's hover scale.
+          <motion.div
+            variants={toVariants(
+              cinematicSettle({ delay: 0.12 + delay, reduced }),
+            )}
+            className="absolute inset-0"
+          >
+            <Image
+              src={project.image}
+              alt={`${project.title} website screenshot`}
+              fill
+              sizes="(min-width: 1024px) 60vw, (min-width: 768px) 50vw, 100vw"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              style={{ objectPosition: project.imagePosition || "left top" }}
+            />
+          </motion.div>
         ) : (
           <div className="absolute inset-0 flex items-center justify-center text-accent/20 text-6xl font-bold">
             {String(index + 1).padStart(2, "0")}
@@ -94,9 +131,17 @@ function ProjectCard({ project, index, total }) {
             [Visit site &#8599;]
           </span>
         )}
-      </div>
+      </motion.div>
 
-      <div className="mt-4 lg:mt-8">
+      <motion.div
+        {...cinematicLayer("bottom", {
+          distance: 24,
+          delay: 0.35 + delay,
+          reduced,
+        })}
+        viewport={revealViewport(0.2)}
+        className="mt-4 lg:mt-8"
+      >
         <h3 className="text-lg sm:text-xl lg:text-3xl font-semibold mb-1 sm:mb-2 group-hover:text-accent transition-colors">
           {project.title}
         </h3>
@@ -114,14 +159,17 @@ function ProjectCard({ project, index, total }) {
             {getHostname(project.url)} &#8599;
           </p>
         )}
-      </div>
+      </motion.div>
     </Card>
   );
 }
 
 export default function PortfolioSection() {
   return (
-    <section id="portfolio" className="py-24 md:py-32 bg-dark-secondary">
+    <section
+      id="portfolio"
+      className="py-24 md:py-32 bg-dark-secondary overflow-x-clip"
+    >
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         <SectionReveal>
           <div className="flex flex-col lg:flex-row lg:justify-between">
