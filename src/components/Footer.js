@@ -4,6 +4,7 @@ import Link from "next/link";
 import { siteConfig } from "@/lib/data";
 import VisitorCount from "@/components/VisitorCount";
 import { useCursorHover, useMagnetic } from "@/lib/CursorContext";
+import { scrollToTop, BACK_TO_TOP_LABEL } from "@/lib/scrollTop";
 
 const linkClass =
   "relative group text-sm text-[#5f6368] hover:text-ink active:text-ink transition-colors";
@@ -16,7 +17,9 @@ export default function Footer() {
 
   return (
     <footer className="bg-[#f2f3ee] text-ink">
-      <div className="max-w-7xl mx-auto px-6 md:px-12 py-12 md:py-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+      {/* Stacked until lg: with five links the row only fits from about 940px,
+          and between md and that the name and year broke onto two lines. */}
+      <div className="max-w-7xl mx-auto px-6 md:px-12 py-12 md:py-16 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         <Link
           href="/"
           className="text-2xl md:text-3xl font-medium uppercase tracking-tight text-ink hover:text-brand-deep transition-colors"
@@ -68,6 +71,16 @@ export default function Footer() {
             {"[LET'S TALK]"}
             <span className={underline} />
           </Link>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label={BACK_TO_TOP_LABEL}
+            className={`${linkClass} cursor-pointer bg-transparent p-0 m-0 border-0`}
+            {...linkHover}
+          >
+            [↑ BACK TO TOP]
+            <span className={underline} />
+          </button>
         </div>
 
         <p className="text-2xl md:text-3xl font-medium">

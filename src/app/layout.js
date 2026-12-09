@@ -3,8 +3,10 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import CustomCursor from "@/components/CustomCursor";
 import ClientProviders from "@/components/ClientProviders";
+import BackToTop from "@/components/BackToTop";
 import { siteConfig } from "@/lib/data";
 import { PERSON_NAME, baseOpenGraph } from "@/lib/seo";
+import { START_AT_TOP_SCRIPT } from "@/lib/scrollTop";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -83,11 +85,19 @@ export default function RootLayout({ children }) {
       // only; mismatches deeper in the tree are still reported.
       suppressHydrationWarning
     >
+      <head>
+        {/* A plain inline script, not next/script: it must be listening
+            before the first paint, and beforeInteractive scripts only run
+            once Next's JavaScript has loaded, by which time a refresh may
+            already show the old scroll position. See START_AT_TOP_SCRIPT. */}
+        <script dangerouslySetInnerHTML={{ __html: START_AT_TOP_SCRIPT }} />
+      </head>
       <body className="bg-ink text-white min-h-screen" suppressHydrationWarning>
         <ClientProviders>
           <CustomCursor />
           <Navbar />
           {children}
+          <BackToTop />
         </ClientProviders>
       </body>
     </html>
