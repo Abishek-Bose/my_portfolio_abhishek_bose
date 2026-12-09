@@ -34,6 +34,21 @@ const STILL = variation(700, 100, 0);
 // instead of jumping. On phones that start often comes well after the reveal
 // ends.
 const PRESSURE_RAMP_MS = 600;
+// The automatic wave: a virtual cursor sweeping left <-> right, one round
+// trip in this many ms.
+const SWEEP_MS = 7000;
+// A mouse takes over from the automatic wave as it nears the name: fully once
+// it is over the name's box, not at all from this share of the name's width
+// away, and blended smoothly in between, so moving back and forth across the
+// edge never makes the letters lurch. Kept inside the 48px column gap beside
+// the hero portrait (~46px at 1536 wide, less on smaller screens): a mouse
+// over the portrait, which turns to follow it, leaves the name to the wave,
+// since following a far-off mouse would leave most letters at rest.
+const MOUSE_ZONE = 0.07;
+// How fast, per frame, the mouse's share of the target eases toward what its
+// distance asks for. With the cursor smoothing on top, a hand-over across the
+// whole name settles in about half a second, either way.
+const FOLLOW_EASE = 0.1;
 
 export default function TextPressure({ text, className = "", reveal = false }) {
   const rootRef = useRef(null);
@@ -57,13 +72,22 @@ export default function TextPressure({ text, className = "", reveal = false }) {
       return;
     }
 
-    const coarse = window.matchMedia("(pointer: coarse)").matches;
     const initialRect = root.getBoundingClientRect();
     const target = {
       x: initialRect.left + initialRect.width / 2,
       y: initialRect.top + initialRect.height / 2,
     };
     const smooth = { ...target };
+    // The last mouse (or hovering pen) position, or null when there is none to
+    // follow: before it first moves, after it leaves the window, and always on
+    // touch-only screens, since touch moves are ignored. Listening on every
+    // device, rather than only where the primary pointer is fine, lets a
+    // tablet with a trackpad or mouse follow it too.
+    let mouse = null;
+    // The last position the mouse had, kept while its share fades out.
+    let held = null;
+    // The mouse's current share of the target, 0 to 1 (see the frame loop).
+    let follow = 0;
     let raf = 0;
     let visible = true;
     let start = 0;
@@ -71,27 +95,49 @@ export default function TextPressure({ text, className = "", reveal = false }) {
     let rampT = 0;
 
     const onMove = (e) => {
-      target.x = e.clientX;
-      target.y = e.clientY;
+      // A finger on a touch laptop is not a hover; leave it to the sweep.
+      if (e.pointerType === "touch") return;
+      mouse = { x: e.clientX, y: e.clientY };
     };
-    if (!coarse) window.addEventListener("pointermove", onMove, { passive: true });
+    const onOut = (e) => {
+      if (!e.relatedTarget) mouse = null;
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerout", onOut, { passive: true });
 
     const frame = (now) => {
       raf = 0;
       if (!visible) return;
       // Advance the ramp by this frame's step, capped, so a long task on the
-      // main thread (hydration, the Spline runtime) cannot use it up unseen.
+      // main thread (such as hydration) cannot use it up unseen.
       if (last) rampT = Math.min(1, rampT + Math.min(now - last, 50) / PRESSURE_RAMP_MS);
       last = now;
       const ramp = smoothstep(rampT);
       const rect = root.getBoundingClientRect();
-      if (coarse) {
-        // No hover on touch: sweep a virtual cursor left <-> right (~7s).
-        if (!start) start = now;
-        const phase = Math.sin(((now - start) / 7000) * Math.PI * 2);
-        target.x = rect.left + rect.width * (0.5 + 0.5 * phase);
-        target.y = rect.top + rect.height / 2;
+      // The automatic wave: a virtual cursor sweeping along the name.
+      if (!start) start = now;
+      const phase = Math.sin(((now - start) / SWEEP_MS) * Math.PI * 2);
+      const sweepX = rect.left + rect.width * (0.5 + 0.5 * phase);
+      const sweepY = rect.top + rect.height / 2;
+      // How far the mouse should take over, from 0 (none, or out of reach)
+      // to 1 (over the name): a continuous function of its distance to the
+      // name's box, so a small move near the edge is a small change.
+      let want = 0;
+      if (mouse) {
+        held = mouse;
+        const away = Math.hypot(
+          mouse.x - clamp(mouse.x, rect.left, rect.right),
+          mouse.y - clamp(mouse.y, rect.top, rect.bottom)
+        );
+        const zone = rect.width * MOUSE_ZONE || 1;
+        want = 1 - smoothstep(clamp(away / zone, 0, 1));
       }
+      // The share itself eases too: crossing the narrow zone moves the target
+      // all the way between the wave and the mouse, so a mouse darting in and
+      // out would otherwise swing the letters each time.
+      follow = lerp(follow, want, FOLLOW_EASE);
+      target.x = lerp(sweepX, held ? held.x : sweepX, follow);
+      target.y = lerp(sweepY, held ? held.y : sweepY, follow);
       smooth.x = lerp(smooth.x, target.x, 0.12);
       smooth.y = lerp(smooth.y, target.y, 0.12);
       const reach = rect.width * 0.5 || 1;
@@ -124,6 +170,7 @@ export default function TextPressure({ text, className = "", reveal = false }) {
       cancelAnimationFrame(raf);
       io.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerout", onOut);
     };
   }, [text]);
 
