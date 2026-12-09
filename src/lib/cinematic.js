@@ -1,34 +1,37 @@
 // Cinematic entry motion shared by the Services and Portfolio cards: long,
 // soft landings from a direction, so each card arrives like a cut in a film
-// rather than popping in. Every helper returns plain framer-motion props
-// (initial / whileInView / transition) and takes `reduced` so people who ask
-// for less motion get a short fade instead.
+// rather than popping in. The cinematic* helpers return plain framer-motion
+// props (initial / whileInView / transition) and take `reduced` so people who
+// ask for less motion get a short fade instead. toVariants() turns those props
+// into hidden/shown variants for elements driven by a still ancestor, and
+// useCinematicSetup() gives the `reduced` flag and the remount key to use.
 
-import { useState, useSyncExternalStore } from "react";
-import { useIsMobile, useMediaQuery } from "@/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-const subscribeNothing = () => () => {};
-const isClient = () => true;
-const isServer = () => false;
 
 // framer-motion reads `initial` only when an element mounts, and on a fresh
-// load that is the hydration render, where media queries still give their
-// server answers (desktop, full motion). Put `mountKey` in each animated
-// card's key: it changes once the real answers are known, so the card
-// remounts with the right starting state (opacity 0 either way, so unseen).
+// load that is the hydration render, where the reduced-motion query still
+// gives its server answer (full motion). Put `mountKey` in each animated
+// card's key: it changes once the real answer is known, so the card remounts
+// with the right starting state (opacity 0 either way, so unseen).
 // framer-motion's useReducedMotion() is not used because it already gives the
 // client answer while hydrating, which mismatches the server HTML and leaves
 // the full-motion starting transform, blur and clip-path stuck on the card.
-// The phone answer is taken once, so rotating a phone does not replay cards.
+// Phones get the same motion as desktop, so screen size plays no part.
 export function useCinematicSetup() {
-  const hydrated = useSyncExternalStore(subscribeNothing, isClient, isServer);
-  const isMobileNow = useIsMobile();
   const reduced = useMediaQuery(REDUCED_MOTION_QUERY);
-  const [entryMobile, setEntryMobile] = useState(null);
-  if (hydrated && entryMobile === null) setEntryMobile(isMobileNow);
-  const isMobile = entryMobile ?? false;
-  return { isMobile, reduced, mountKey: `${isMobile}-${reduced}` };
+  return { reduced, mountKey: String(reduced) };
+}
+
+// The same motion as framer-motion variants ("hidden" -> "shown"), for an
+// element that should play when an ancestor comes into view rather than when
+// it does itself. Its own box is a poor trigger when it starts fully clipped
+// (a wiped frame never counts as in view) or pushed far to the side (on a
+// small phone a card can start almost wholly off screen and so never count
+// as in view either).
+export function toVariants({ initial, whileInView, transition }) {
+  return { hidden: initial, shown: { ...whileInView, transition } };
 }
 
 // Expo-out: a quick start and a long, gentle settle.
