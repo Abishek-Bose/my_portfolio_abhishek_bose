@@ -235,5 +235,14 @@ export const experience = [
   },
 ];
 
+// The chess statement after the marquee (StatementSection): a small label,
+// then the big heading's lines. The last line splits around the king piece,
+// so it reads "Check [king] mate". Shown in capitals by CSS.
+export const statement = {
+  label: ["I build for", "businesses that", "play to win"],
+  lines: ["Every move", "+ every line"],
+  finale: ["Check", "mate"],
+};
+
 export const marqueeText =
   "GREAT PRODUCTS ARE MADE WHEN STRATEGY + PRECISION WORK TOGETHER";

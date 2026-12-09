@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { projects } from "@/lib/data";
-import SectionReveal from "./SectionReveal";
+import { RevealBlock, RevealLetters, RevealWords } from "./RevealText";
 import { useCursor } from "@/lib/CursorContext";
 import { useIsMobile } from "@/lib/useMediaQuery";
 import { revealViewport } from "@/lib/reveal";
@@ -157,12 +157,12 @@ function ProjectCard({ project, index, total }) {
           viewport={revealViewport(0.2)}
           className="mt-3 sm:mt-4 lg:mt-8 min-w-0"
         >
-          <h3 className="text-sm sm:text-xl lg:text-3xl font-semibold mb-1 sm:mb-2 group-hover:text-accent transition-colors">
+          <h3 className="text-sm sm:text-xl lg:text-3xl font-semibold mb-1 sm:mb-2 text-white group-hover:text-accent transition-colors">
             {project.title}
           </h3>
           {/* Too long for a half-width card on a phone, so it is only read out
               there (screen readers and search engines still get it). */}
-          <p className="sr-only sm:not-sr-only text-sm sm:text-base text-white/80 leading-relaxed max-w-xl">
+          <p className="sr-only sm:not-sr-only text-sm sm:text-base text-accent-muted leading-relaxed max-w-xl">
             {project.description}
           </p>
           {tech.length > 0 && (
@@ -189,21 +189,23 @@ export default function PortfolioSection() {
       className="py-24 md:py-32 bg-dark-secondary overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <SectionReveal>
+        <RevealBlock>
           <div className="flex flex-col lg:flex-row lg:justify-between">
             <p className="uppercase text-accent-muted text-sm sm:text-lg lg:text-2xl mb-4 lg:mb-0 lg:mt-10">
-              {"What I've done"}
+              <RevealWords text="What I've done" />
             </p>
             <h2 className="uppercase text-display font-medium tracking-tighter text-white text-right">
-              <span className="block">A Selection</span>
-              <span className="block">Of My Works</span>
+              <RevealLetters text="A Selection" from="left" delay={0.1} />
+              <RevealLetters text="Of My Works" from="right" delay={0.25} />
             </h2>
           </div>
-          <p className="text-base lg:text-xl text-accent-muted text-right mt-4 mb-12 sm:mb-16 lg:mb-20">
-            Every website and CRM here was designed, built and shipped
-            single-handedly.
+          <p className="text-base lg:text-xl text-foreground text-right mt-4 mb-12 sm:mb-16 lg:mb-20">
+            <RevealWords
+              text="Every website and CRM here was designed, built and shipped single-handedly."
+              delay={0.45}
+            />
           </p>
-        </SectionReveal>
+        </RevealBlock>
 
         <div className="grid grid-cols-10 gap-x-3 sm:gap-x-6 gap-y-10 md:gap-y-12 lg:gap-y-16">
           {projects.map((project, index) => (

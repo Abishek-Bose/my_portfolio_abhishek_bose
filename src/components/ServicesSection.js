@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { services } from "@/lib/data";
-import SectionReveal from "./SectionReveal";
+import { RevealBlock, RevealLetters, RevealWords } from "./RevealText";
 import { revealViewport } from "@/lib/reveal";
 import {
   SERVICE_DIRECTIONS,
@@ -23,21 +23,22 @@ export default function ServicesSection() {
     // overflow-x-clip: cards slide in from the sides without widening the page.
     <section className="py-24 md:py-32 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <SectionReveal>
+        <RevealBlock>
           <div className="flex flex-col lg:flex-row lg:justify-between">
             <span className="uppercase text-accent-muted text-sm sm:text-lg lg:text-2xl mb-4 lg:mb-0 lg:mt-10">
-              What I do
+              <RevealWords text="What I do" />
             </span>
             <h2 className="uppercase text-display font-medium tracking-tighter text-white text-right">
-              Services
+              <RevealLetters text="Services" from="right" delay={0.1} />
             </h2>
           </div>
           <p className="ml-auto max-w-3xl text-right text-lg sm:text-xl lg:text-3xl font-medium text-foreground mt-6">
-            You tell me how your business runs. I build the website that brings
-            in enquiries and the CRM that keeps track of them, then stay on to
-            keep both working.
+            <RevealWords
+              text="You tell me how your business runs. I build the website that brings in enquiries and the CRM that keeps track of them, then stay on to keep both working."
+              delay={0.35}
+            />
           </p>
-        </SectionReveal>
+        </RevealBlock>
 
         <div className="flex flex-col gap-6 lg:gap-12 mt-10 lg:mt-14">
           {services.map((service, index) => {

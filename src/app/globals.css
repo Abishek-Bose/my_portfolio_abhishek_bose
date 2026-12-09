@@ -197,6 +197,114 @@ body {
   }
 }
 
+/* --- Section type reveal ----------------------------------------------------
+   Headings and their copy, played once as a block scrolls into view (see
+   src/components/RevealText.js). Every piece waits hidden until its block is
+   marked data-shown, then plays with its own inline animation-delay. Same
+   `backwards` fill as the hero: once finished, a piece lets go entirely. */
+:root {
+  /* Expo-out, as CINEMATIC_EASE in src/lib/cinematic.js. */
+  --cine-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-cine]:not([data-shown]) :is(.cine-letter, .cine-word) {
+  opacity: 0;
+}
+
+/* The base boxes sit in the components layer, below Tailwind's utilities, so
+   a utility passed through className (to RevealPiece's window, say) wins over
+   them as it would anywhere else. */
+@layer components {
+  /* A word's window, as .reveal-mask: it clips below only. The padding makes
+     room for descenders (g, p, y) inside the window and the negative margin
+     gives it back, so lines keep their height. */
+  .cine-mask {
+    display: inline-block;
+    overflow-x: visible;
+    overflow-y: clip;
+    padding-block: 0.06em 0.2em;
+    margin-block: -0.06em -0.2em;
+    white-space: nowrap;
+  }
+
+  .cine-letter,
+  .cine-word {
+    display: inline-block;
+  }
+}
+
+[data-shown] .cine-letter {
+  animation: cine-letter 1s var(--cine-ease) backwards;
+}
+
+[data-shown] .cine-word {
+  animation: cine-word 0.9s var(--cine-ease) backwards;
+}
+
+[data-shown] .cine-from-left {
+  animation: cine-from-left 1.2s var(--cine-ease) backwards;
+}
+
+[data-shown] .cine-from-right {
+  animation: cine-from-right 1.2s var(--cine-ease) backwards;
+}
+
+/* Rises from below its window, sharpening as it comes. It starts 0.45em lower
+   than its own height: the window reaches 0.2em below the line (the padding
+   above) and the blur spreads upwards, so a piece starting just under the line
+   would show a blurred edge there while it waits for its delay. */
+@keyframes cine-letter {
+  from {
+    transform: translateY(calc(100% + 0.45em));
+    filter: blur(6px);
+  }
+}
+
+@keyframes cine-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+    filter: blur(8px);
+  }
+}
+
+/* A line's glide, in em so it scales with the type. */
+@keyframes cine-from-left {
+  from {
+    transform: translateX(-0.6em);
+  }
+}
+
+@keyframes cine-from-right {
+  from {
+    transform: translateX(0.6em);
+  }
+}
+
+@keyframes cine-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Without overflow: clip the windows hide nothing, so letters would be seen
+   rising through the line below. Fade them in place instead. */
+@supports not (overflow: clip) {
+  [data-shown] .cine-letter {
+    animation-name: cine-fade;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-shown] :is(.cine-letter, .cine-word) {
+    animation: cine-fade 0.5s ease-out backwards;
+  }
+
+  [data-shown] :is(.cine-from-left, .cine-from-right) {
+    animation: none;
+  }
+}
+
 /* Selection styling */
 ::selection {
   background: rgba(87, 193, 34, 0.25);

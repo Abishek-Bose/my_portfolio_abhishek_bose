@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import SectionReveal from "./SectionReveal";
+import { RevealBlock, RevealLetters, RevealPiece, RevealWords } from "./RevealText";
 import StackMark from "./StackMark";
 import { useCursorHover, useMagnetic } from "@/lib/CursorContext";
 import { REQUEST_CALL_EVENT } from "@/lib/contactEvents";
@@ -262,23 +262,38 @@ export default function ContactSection() {
         {/* Explicit grid-cols-1 (minmax(0,1fr)): an implicit auto column would
             grow to the form's min-content width and overflow phones. */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-          <SectionReveal>
-            <h2 className="text-display font-medium leading-tight">
+          <RevealBlock>
+            <h2 className="text-display font-medium leading-tight text-white">
               {/* nowrap keeps the mark glued to "Let's", so it never starts a
                   line. The lg half-width column fits the full phrase only
                   around 1100-1300px, so "Talk" always takes its own line there
                   instead of jumping between layouts as the window resizes.
                   Real spaces keep the accessible text "Let's Talk". */}
               <span className="whitespace-nowrap">
-                Let&apos;s{" "}
-                <StackMark className="inline-block h-[0.95em] w-auto align-baseline mx-[0.04em]" />
+                <RevealLetters
+                  text="Let's"
+                  from="left"
+                  delay={0.1}
+                  className="inline-block"
+                />{" "}
+                <RevealPiece delay={0.2} className="inline-block align-baseline mx-[0.04em]">
+                  <StackMark className="inline-block h-[0.95em] w-auto align-baseline" />
+                </RevealPiece>
               </span>{" "}
-              <span className="lg:block">Talk</span>
-              <span className="block" aria-hidden="true">
-                {"\u2192"}
+              <RevealLetters
+                text="Talk"
+                from="right"
+                delay={0.25}
+                className="inline-block lg:block"
+              />
+              {/* The arrow's own line. Its window stays inline-block inside
+                  it: as a block, the window's negative margin would leak out
+                  of the heading instead of giving the line its height back. */}
+              <span className="block">
+                <RevealPiece delay={0.4}>{"\u2192"}</RevealPiece>
               </span>
             </h2>
-          </SectionReveal>
+          </RevealBlock>
 
           <motion.form
             onSubmit={handleSubmit}
@@ -289,9 +304,9 @@ export default function ContactSection() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="bg-dark-tertiary p-6 sm:p-8 lg:p-10 rounded-sm space-y-6"
           >
-            <h3 className="text-xl lg:text-2xl font-medium mb-8">
-              Have a project in mind?
-            </h3>
+            <RevealBlock as="h3" className="text-xl lg:text-2xl font-medium mb-8 text-white">
+              <RevealWords text="Have a project in mind?" />
+            </RevealBlock>
 
             <div {...textHover}>
               <label htmlFor="name" className="text-sm text-foreground block mb-2">
