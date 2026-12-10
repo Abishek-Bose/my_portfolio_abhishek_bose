@@ -65,6 +65,16 @@ export const projects = [
     imagePosition: "center",
   },
   {
+    title: "Talkemo.ai",
+    description:
+      "A platform where AI voice agents make and answer phone calls in Hindi and English, with campaigns, transcripts and a live call view. Still in development; I am its primary developer.",
+    // No link: not launched yet. The cover is a title card, not a screenshot.
+    url: null,
+    image: "/images/projects/talkemo.webp",
+    imagePosition: "center",
+    imageAlt: "Talkemo.ai title card",
+  },
+  {
     title: "Bizotic One",
     description:
       "A practice-management SaaS for CA, CS, CMA and tax firms: GST filings, invoicing, client CRM, tasks and team management in one workspace.",
@@ -126,22 +136,30 @@ export const projects = [
   },
 ];
 
-// Newest role first. Shown on the About Me page; every project here was built solo.
+// Newest role first. Shown on the About Me page. Every project here was built
+// solo except Talkemo.ai, whose entry says so.
 export const experience = [
   {
     role: "Full Stack Developer",
     company: "Bizotic Technologies",
     companyUrl: "https://www.bizotictech.com/",
-    period: "Feb 2026 – Present",
+    period: "2026 – Present",
     description:
       "I design, build and ship the company's client websites and in-house CRMs on my own, from the first screen to deployment.",
     projects: [
       {
-        name: "Enterprise CRM System",
+        name: "Talkemo.ai",
         detail:
-          "A role-based CRM, still in progress: 19 database models, 37 API routes, 29 pages and 4 dashboards (Admin, BDM, Leader, Member). It covers tasks, teams, billing, file uploads, real-time notifications, revenue analytics and CSV/PDF export.",
-        tech: ["Next.js 16", "React 19", "Prisma 7", "Tailwind CSS 4", "JWT Auth", "Recharts", "Cloudinary", "Nodemailer"],
+          "An AI voice-calling platform, still in development, where I am the primary developer. Voice agents make and answer calls in Hindi and English, backed by campaigns, transcripts, a knowledge base, billing and a superadmin console.",
+        tech: ["Next.js 16", "React 19", "TypeScript", "Python", "FastAPI", "PostgreSQL", "Twilio", "AWS"],
         url: null,
+      },
+      {
+        name: "Bizotic One",
+        detail:
+          "Practice-management software for CA, CS, CMA and tax firms: GST filings, invoicing, client CRM, tasks and team management in one workspace. It has 170 screens, over 200 API routes and 69 database models, with separate dashboards for Admin, BDM, Leader and Member.",
+        tech: ["Next.js 16", "React 19", "Prisma 7", "PostgreSQL", "Tailwind CSS 4", "AWS S3", "AWS SES", "JWT Auth", "Recharts"],
+        url: "https://www.bizoticone.in/",
       },
       {
         name: "369 Turf CRM",
@@ -150,13 +168,6 @@ export const experience = [
         tech: ["Next.js", "React", "Tailwind CSS", "Vercel"],
         // No link, for the same reason as the 369 Turf card above.
         url: null,
-      },
-      {
-        name: "Bizotic One",
-        detail:
-          "A practice-management app for CA, CS, CMA and tax firms. GST filings, invoicing, client CRM, tasks and team management live in one workspace.",
-        tech: ["Next.js", "React", "Tailwind CSS", "Vercel"],
-        url: "https://www.bizoticone.in/",
       },
       {
         name: "Bizotic Supervision",
@@ -206,8 +217,8 @@ export const experience = [
     role: "Freelance Web Developer",
     company: "Self-Employed",
     companyUrl: null,
-    // Runs to Oct 2026 because QBox Sciences was a side project alongside Bizotic.
-    period: "Sep 2024 – Oct 2026",
+    // Runs to 2026 because QBox Sciences was a side project alongside Bizotic.
+    period: "2023 – 2026",
     description: "Websites and web apps for my own clients, built and launched solo.",
     projects: [
       {

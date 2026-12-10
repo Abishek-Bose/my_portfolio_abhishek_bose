@@ -125,7 +125,7 @@ function ProjectCard({ project, index, total }) {
             >
               <Image
                 src={project.image}
-                alt={`${project.title} website screenshot`}
+                alt={project.imageAlt || `${project.title} website screenshot`}
                 fill
                 sizes={getImageSizes(span)}
                 className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
