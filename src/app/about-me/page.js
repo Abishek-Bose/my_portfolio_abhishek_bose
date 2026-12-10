@@ -9,10 +9,10 @@ import { revealViewport } from "@/lib/reveal";
 import { useCursorHover } from "@/lib/CursorContext";
 
 const skills = [
-  { category: "Frontend", items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "HTML/CSS"] },
-  { category: "Backend", items: ["Node.js", "Express", "Payload CMS", "Python", "REST APIs", "GraphQL"] },
-  { category: "Database", items: ["PostgreSQL", "MongoDB", "Redis", "Prisma"] },
-  { category: "Tools", items: ["Git", "Docker", "AWS", "CI/CD", "Figma"] },
+  { category: "Frontend", items: ["React", "Next.js", "JavaScript", "TypeScript", "Tailwind CSS", "HTML/CSS"] },
+  { category: "Backend", items: ["Node.js", "Express", "Payload CMS", "Python", "FastAPI", "Django", "REST APIs", "GraphQL"] },
+  { category: "Database", items: ["PostgreSQL", "MySQL", "MongoDB", "Redis", "Prisma"] },
+  { category: "Tools", items: ["Git", "GitHub Actions", "Docker", "Terraform", "AWS", "Vercel", "CI/CD", "Figma"] },
 ];
 
 // The period and the role header share one reveal so the date never shows next to an empty column.

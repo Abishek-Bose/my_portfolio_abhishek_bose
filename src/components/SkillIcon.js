@@ -2,21 +2,27 @@
 import {
   SiReact,
   SiNextdotjs,
+  SiJavascript,
   SiTypescript,
   SiTailwindcss,
   SiHtml5,
   SiNodedotjs,
   SiExpress,
   SiPayloadcms,
+  SiFastapi,
+  SiDjango,
   SiGraphql,
   SiPostgresql,
   SiMongodb,
   SiRedis,
   SiPrisma,
   SiGit,
+  SiGithubactions,
   SiDocker,
+  SiTerraform,
+  SiVercel,
 } from "react-icons/si";
-import { TbApi, TbInfinity } from "react-icons/tb";
+import { TbApi, TbBrandMysql, TbInfinity } from "react-icons/tb";
 
 // Three logos are known by more than one colour, which a single-colour icon
 // cannot show, so they are drawn here.
@@ -56,13 +62,15 @@ function FigmaLogo(props) {
   );
 }
 
-// Each logo with its brand's colour. Brands whose logo is black are white here,
+// Each logo with its brand's colour, a little lighter where the official shade is
+// too dark for this page. Brands whose logo is black are white here,
 // as they are on their own dark pages. REST APIs and CI/CD are ideas rather than
 // brands, so they take the site's greens.
 const WHITE = "#e7e9ec";
 const ICONS = {
   React: [SiReact, "#61dafb"],
   "Next.js": [SiNextdotjs, WHITE],
+  JavaScript: [SiJavascript, "#f7df1e"],
   TypeScript: [SiTypescript, "#3178c6"],
   "Tailwind CSS": [SiTailwindcss, "#38bdf8"],
   "HTML/CSS": [SiHtml5, "#e34f26"],
@@ -70,15 +78,21 @@ const ICONS = {
   Express: [SiExpress, WHITE],
   "Payload CMS": [SiPayloadcms, WHITE],
   Python: [PythonLogo],
+  FastAPI: [SiFastapi, "#05998b"],
+  Django: [SiDjango, "#44b78b"],
   "REST APIs": [TbApi, "var(--brand)"],
   GraphQL: [SiGraphql, "#e535ab"],
   PostgreSQL: [SiPostgresql, "#5b8def"],
+  MySQL: [TbBrandMysql, "#5d9bc9"],
   MongoDB: [SiMongodb, "#47a248"],
   Redis: [SiRedis, "#ff4438"],
   Prisma: [SiPrisma, "#7f8cf5"],
   Git: [SiGit, "#f05032"],
+  "GitHub Actions": [SiGithubactions, "#2088ff"],
   Docker: [SiDocker, "#2496ed"],
+  Terraform: [SiTerraform, "#9a6be0"],
   AWS: [AwsLogo],
+  Vercel: [SiVercel, WHITE],
   "CI/CD": [TbInfinity, "var(--brand-2)"],
   Figma: [FigmaLogo],
 };
