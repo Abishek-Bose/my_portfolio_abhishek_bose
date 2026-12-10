@@ -893,7 +893,7 @@ function Board({ state, dispatch, reduced }) {
         onClick={(e) => {
           if (e.detail === 0) dispatch({ type: "select", sq });
         }}
-        className="relative block h-full w-full p-0 outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+        className="relative block h-full w-full p-0 focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
         style={{
           backgroundColor: light ? SQUARE_LIGHT : SQUARE_DARK,
           backgroundImage: tints.length
@@ -1068,7 +1068,7 @@ function Board({ state, dispatch, reduced }) {
             type="button"
             {...buttonHover}
             onClick={() => dispatch({ type: "clear" })}
-            className="text-xs tracking-wider text-accent-muted transition-colors hover:text-accent"
+            className="px-4 py-2 text-xs touch-ui:min-h-11 tracking-wider text-accent-muted transition-colors hover:text-accent"
           >
             CANCEL
           </button>
@@ -1111,7 +1111,7 @@ function Board({ state, dispatch, reduced }) {
 // -------------------------------------------------------------------- panel
 
 const ACTION_BUTTON =
-  "border border-border px-2 py-2 text-[11px] tracking-wider sm:px-3 sm:text-xs text-accent-muted transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-35 touch-ui:min-h-10";
+  "border border-border px-2 py-2 text-[11px] tracking-wider sm:px-3 sm:text-xs text-accent-muted transition-colors hover:border-accent hover:text-accent disabled:pointer-events-none disabled:opacity-35 touch-ui:min-h-11 touch-ui:min-w-11";
 
 function Choice({ label, options, value, onPick, hover }) {
   return (
@@ -1127,7 +1127,7 @@ function Choice({ label, options, value, onPick, hover }) {
             aria-pressed={value === id}
             {...hover}
             onClick={() => onPick(id)}
-            className={`border px-2.5 py-1.5 text-[11px] tracking-wider transition-colors touch-ui:min-h-9 ${
+            className={`border px-2.5 py-1.5 text-[11px] tracking-wider transition-colors touch-ui:min-h-11 ${
               value === id
                 ? "border-accent text-accent"
                 : "border-border text-accent-muted hover:text-white"
