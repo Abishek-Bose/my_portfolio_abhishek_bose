@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import { RevealBlock, RevealLetters, RevealWords } from "@/components/RevealText";
 import SkillIcon from "@/components/SkillIcon";
 import { revealViewport } from "@/lib/reveal";
+import { useCursorHover } from "@/lib/CursorContext";
 
 const skills = [
   { category: "Frontend", items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "HTML/CSS"] },
@@ -29,6 +30,7 @@ function techLine(tech) {
 }
 
 export default function AboutMe() {
+  const linkHover = useCursorHover("link");
   return (
     <main className="pt-24">
       {/* Hero */}
@@ -141,6 +143,7 @@ export default function AboutMe() {
                     {exp.companyUrl ? (
                       <a
                         href={exp.companyUrl}
+                        {...linkHover}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-accent text-sm mt-1 inline-block hover:underline"
@@ -172,6 +175,7 @@ export default function AboutMe() {
                           {project.url && (
                             <a
                               href={project.url}
+                              {...linkHover}
                               target="_blank"
                               rel="noopener noreferrer"
                               aria-label={`Visit ${project.name} (opens in a new tab)`}

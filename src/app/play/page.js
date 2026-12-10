@@ -7,6 +7,7 @@ import SnakeGame from "@/components/SnakeGame";
 import SpaceImpact from "@/components/SpaceImpact";
 import Game2048 from "@/components/Game2048";
 import Minesweeper from "@/components/Minesweeper";
+import { useCursorHover } from "@/lib/CursorContext";
 import { isMuted, setMuted, subscribeMuted, getMutedServerSnapshot } from "@/lib/sound";
 
 const GAMES = [
@@ -17,6 +18,7 @@ const GAMES = [
 ];
 
 export default function PlayPage() {
+  const linkHover = useCursorHover("link");
   const [active, setActive] = useState("snake");
   const muted = useSyncExternalStore(subscribeMuted, isMuted, getMutedServerSnapshot);
   const ActiveComponent = GAMES.find((g) => g.id === active).Component;
@@ -57,6 +59,7 @@ export default function PlayPage() {
               <button
                 key={g.id}
                 onClick={() => setActive(g.id)}
+                {...linkHover}
                 className={`relative px-2 sm:px-5 py-3 text-xs sm:text-sm tracking-wider transition-colors ${
                   active === g.id ? "text-accent" : "text-accent-muted hover:text-white"
                 }`}
@@ -74,6 +77,7 @@ export default function PlayPage() {
           {/* Taller under sm so the tap target matches the 40px tabs */}
           <button
             onClick={toggleMute}
+            {...linkHover}
             aria-label={muted ? "Unmute sound" : "Mute sound"}
             title={muted ? "Unmute" : "Mute"}
             className="px-3 py-3 sm:py-2 text-accent-muted hover:text-accent transition-colors"

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sShoot, sEnemyHit, sPlayerHit, sSpaceOver } from "@/lib/sound";
 import { usePersistentNumber } from "@/lib/usePersistentNumber";
+import { useCursorHover } from "@/lib/CursorContext";
 
 const W = 500;
 const H = 320;
@@ -37,6 +38,7 @@ const initialState = () => ({
 });
 
 export default function SpaceImpact() {
+  const buttonHover = useCursorHover("button");
   const canvasRef = useRef(null);
   const rafRef = useRef(null);
   const stateRef = useRef(initialState());
@@ -356,6 +358,7 @@ export default function SpaceImpact() {
             <div className="text-2xl font-bold text-white mb-1">Space Impact</div>
             <div className="text-sm text-accent-muted mb-5">Defend the quadrant.</div>
             <button
+              {...buttonHover}
               onClick={start}
               className="px-6 py-2.5 border border-accent text-accent text-sm tracking-wider hover:bg-accent hover:text-black transition-all duration-200"
             >
@@ -378,6 +381,7 @@ export default function SpaceImpact() {
               <div className="text-xs text-accent mb-3">New high score!</div>
             )}
             <button
+              {...buttonHover}
               onClick={start}
               className="mt-2 px-6 py-2.5 border border-accent text-accent text-sm tracking-wider hover:bg-accent hover:text-black transition-all duration-200"
             >

@@ -118,6 +118,7 @@ export default function ContactSection() {
   const buttonRef = useMagnetic(0.4);
   const buttonHover = useCursorHover("button");
   const textHover = useCursorHover("text");
+  const linkHover = useCursorHover("link");
   const [formData, setFormData] = useState(initialFormData);
   // Counter rather than a boolean so every submit re-announces the status.
   const [submitCount, setSubmitCount] = useState(0);
@@ -479,6 +480,7 @@ export default function ContactSection() {
                         send. If it doesn&apos;t, email me directly at{" "}
                         <a
                           href={`mailto:${siteConfig.email}`}
+                          {...linkHover}
                           className="text-accent underline"
                         >
                           {siteConfig.email}
@@ -497,12 +499,17 @@ export default function ContactSection() {
                       </>
                     )}
                     {/* Failure links are built at render time so they carry
-                        any edits made after the failed send. */}
+                        any edits made after the failed send. They stay on one
+                        line so the cursor frames the link, not both lines. */}
                     {result.kind === "rate-limited" && (
                       <>
                         Too many messages from your connection just now. Your
                         message is still here, so you can try again later or{" "}
-                        <a href={buildMailtoUrl()} className="text-accent underline">
+                        <a
+                          href={buildMailtoUrl()}
+                          {...linkHover}
+                          className="text-accent underline whitespace-nowrap"
+                        >
                           email me directly
                         </a>
                         .
@@ -513,7 +520,11 @@ export default function ContactSection() {
                       <>
                         That did not send, but your message is still here. You
                         can{" "}
-                        <a href={buildMailtoUrl()} className="text-accent underline">
+                        <a
+                          href={buildMailtoUrl()}
+                          {...linkHover}
+                          className="text-accent underline whitespace-nowrap"
+                        >
                           email me directly
                         </a>{" "}
                         instead.

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { sReveal, sFlag, sBoom, sMineWin } from "@/lib/sound";
 import { usePersistentNumber } from "@/lib/usePersistentNumber";
 import { useIsMobile } from "@/lib/useMediaQuery";
+import { useCursorHover } from "@/lib/CursorContext";
 
 // Phones get a smaller board so cells are big enough to tap. The desktop key
 // stays "minesweeper-best" so existing bests survive.
@@ -118,6 +119,8 @@ const checkWin = (size, board) => {
 };
 
 export default function Minesweeper() {
+  const buttonHover = useCursorHover("button");
+  const linkHover = useCursorHover("link");
   const isMobile = useIsMobile();
   const wantedSize = isMobile ? MOBILE_SIZE : DESKTOP_SIZE;
   // The size the current board was built with; it only follows the viewport
@@ -330,6 +333,7 @@ export default function Minesweeper() {
                 : "You hit a mine."}
             </div>
             <button
+              {...buttonHover}
               onClick={reset}
               className="px-6 py-2.5 border border-accent text-accent text-sm tracking-wider hover:bg-accent hover:text-black transition-all duration-200"
             >
@@ -346,6 +350,7 @@ export default function Minesweeper() {
           <span className="md:hidden">Tap to reveal &middot; Long-press to flag</span>
         </div>
         <button
+          {...linkHover}
           onClick={reset}
           className="text-xs tracking-wider text-accent-muted hover:text-accent transition-colors"
         >

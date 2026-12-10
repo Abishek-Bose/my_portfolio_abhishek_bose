@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { sEat, sDie } from "@/lib/sound";
 import { usePersistentNumber } from "@/lib/usePersistentNumber";
+import { useCursorHover } from "@/lib/CursorContext";
 
 const CELL_SIZE = 20;
 const GRID_W = 25;
@@ -49,6 +50,7 @@ function randomFood(snake) {
 }
 
 export default function SnakeGame() {
+  const buttonHover = useCursorHover("button");
   const canvasRef = useRef(null);
   const gameLoop = useRef(null);
   const dirQueue = useRef([]);
@@ -428,6 +430,7 @@ export default function SnakeGame() {
               A classic, reimagined.
             </div>
             <button
+              {...buttonHover}
               onClick={startGame}
               className="px-6 py-2.5 border border-accent text-accent text-sm tracking-wider hover:bg-accent hover:text-black transition-all duration-200"
             >
@@ -444,6 +447,7 @@ export default function SnakeGame() {
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 backdrop-blur-sm">
             <div className="text-xl font-bold text-white mb-4">Paused</div>
             <button
+              {...buttonHover}
               onClick={togglePause}
               className="px-6 py-2.5 border border-accent text-accent text-sm tracking-wider hover:bg-accent hover:text-black transition-all duration-200"
             >
@@ -462,6 +466,7 @@ export default function SnakeGame() {
               <div className="text-xs text-accent mb-3">New high score!</div>
             )}
             <button
+              {...buttonHover}
               onClick={startGame}
               className="mt-2 px-6 py-2.5 border border-accent text-accent text-sm tracking-wider hover:bg-accent hover:text-black transition-all duration-200"
             >

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sSlide, sMerge, s2048Lose, s2048Win } from "@/lib/sound";
 import { usePersistentNumber } from "@/lib/usePersistentNumber";
+import { useCursorHover } from "@/lib/CursorContext";
 
 const SIZE = 4;
 
@@ -125,6 +126,8 @@ const hasMoves = (board) => {
 const startBoard = () => addRandomTile(addRandomTile(emptyBoard()));
 
 export default function Game2048() {
+  const buttonHover = useCursorHover("button");
+  const linkHover = useCursorHover("link");
   const [board, setBoard] = useState(startBoard);
   const [score, setScore] = useState(0);
   const [best, setBest] = usePersistentNumber("2048-best", 0);
@@ -258,6 +261,7 @@ export default function Game2048() {
               Score: <span className="text-accent font-mono">{score}</span>
             </div>
             <button
+              {...buttonHover}
               onClick={reset}
               className="px-6 py-2.5 border border-accent text-accent text-sm tracking-wider hover:bg-accent hover:text-black transition-all duration-200"
             >
@@ -274,6 +278,7 @@ export default function Game2048() {
           <span className="md:hidden">Swipe to move</span>
         </div>
         <button
+          {...linkHover}
           onClick={reset}
           className="text-xs tracking-wider text-accent-muted hover:text-accent transition-colors"
         >
