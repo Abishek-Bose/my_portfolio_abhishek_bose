@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import BrandMark from "@/components/BrandMark";
 import { siteConfig } from "@/lib/data";
 import { useCursorHover, useMagnetic } from "@/lib/CursorContext";
 
@@ -28,37 +29,46 @@ export default function Navbar() {
           : "bg-transparent"
       }`}
     >
-      {/* Below 360px the name and links don't fit on one line at full size,
-          so both step down a size there; wider screens are unchanged. The
-          padding stays so the name lines up with the hero text. */}
+      {/* The mark, name and links step down in three tiers (up to 480px, up to
+          360px, up to 330px) so they stay on one line inside the padding. The
+          padding stays so the mark lines up with the hero text. On touch
+          screens all three links get a 44px tap height (min-h-11) with a
+          matching negative margin, so the bar itself doesn't grow. With a
+          mouse the boxes hug the text, so the cursor's corner brackets frame
+          the words the same way across the bar. */}
       <div className="max-w-7xl mx-auto px-6 md:px-12 py-5 flex items-center justify-between gap-4">
         <Link
           ref={logoRef}
           href="/"
-          className="whitespace-nowrap text-lg max-[360px]:text-base font-bold tracking-widest max-[360px]:tracking-wider text-white hover:text-accent active:text-accent transition-colors"
+          className="inline-flex items-center min-h-7 max-[331px]:min-h-6 pointer-coarse:min-h-11 pointer-coarse:-my-2 max-[331px]:pointer-coarse:-my-2.5 gap-3 max-[481px]:gap-2.5 max-[361px]:gap-2 whitespace-nowrap text-lg max-[481px]:text-base max-[361px]:text-[15px] max-[331px]:text-sm font-bold tracking-widest max-[481px]:tracking-wide text-white hover:text-accent active:text-accent transition-colors"
           {...linkHover}
         >
-          [{siteConfig.fullName}]
+          <BrandMark className="h-7 max-[481px]:h-6 max-[361px]:h-5 w-auto shrink-0" />
+          <span>[{siteConfig.fullName}]</span>
         </Link>
 
-        <div className="flex items-center gap-8 max-[360px]:gap-4">
+        <div className="flex items-center gap-8 max-[481px]:gap-5 max-[361px]:gap-3">
           <Link
             href="/play"
-            className="relative group text-sm max-[360px]:text-xs text-accent-muted hover:text-white active:text-white transition-colors"
+            className="group inline-flex items-center pointer-coarse:min-h-11 pointer-coarse:-my-3 text-base md:text-lg max-[481px]:text-sm max-[331px]:text-xs font-medium tracking-wide max-[361px]:tracking-normal text-foreground hover:text-accent active:text-accent transition-colors"
             {...linkHover}
           >
-            [PLAY]
-            <span className="absolute -bottom-1 inset-x-0 h-px bg-accent origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
+            <span className="relative">
+              [PLAY]
+              <span className="absolute -bottom-1 inset-x-0 h-px bg-accent origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
+            </span>
           </Link>
           <a
             href={siteConfig.resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="relative group text-sm max-[360px]:text-xs text-accent-muted hover:text-white active:text-white transition-colors"
+            className="group inline-flex items-center pointer-coarse:min-h-11 pointer-coarse:-my-3 text-base md:text-lg max-[481px]:text-sm max-[331px]:text-xs font-medium tracking-wide max-[361px]:tracking-normal text-foreground hover:text-accent active:text-accent transition-colors"
             {...linkHover}
           >
-            [RESUME]
-            <span className="absolute -bottom-1 inset-x-0 h-px bg-accent origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
+            <span className="relative">
+              [RESUME]
+              <span className="absolute -bottom-1 inset-x-0 h-px bg-accent origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
+            </span>
           </a>
         </div>
       </div>
