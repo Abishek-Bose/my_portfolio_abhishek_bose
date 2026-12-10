@@ -1,18 +1,36 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import Footer from "@/components/Footer";
 import SnakeGame from "@/components/SnakeGame";
-import SpaceImpact from "@/components/SpaceImpact";
 import Game2048 from "@/components/Game2048";
 import Minesweeper from "@/components/Minesweeper";
 import { useCursorHover } from "@/lib/CursorContext";
+import { FRAME, SCORE_LINE, BOARD, BOARD_SIZE, PADS, DPAD_PLACE, DPAD_HEIGHT } from "@/lib/kingsGambit/layout";
 import { isMuted, setMuted, subscribeMuted, getMutedServerSnapshot } from "@/lib/sound";
+
+// The shooter and its rules are a sizeable chunk of code, so it loads only when
+// its tab is opened (or about to be: see the tab's hover handler). The
+// placeholder has the game's own layout, so the page does not jump.
+const loadGambit = () => import("@/components/KingsGambit");
+const KingsGambit = dynamic(loadGambit, {
+  ssr: false,
+  loading: () => (
+    <div className={FRAME}>
+      <div className={SCORE_LINE} />
+      <div className={BOARD} style={BOARD_SIZE} />
+      <div className={PADS}>
+        <div className={`${DPAD_PLACE} ${DPAD_HEIGHT}`} />
+      </div>
+    </div>
+  ),
+});
 
 const GAMES = [
   { id: "snake", label: "Snake", Component: SnakeGame },
-  { id: "space", label: "Space Impact", Component: SpaceImpact },
+  { id: "gambit", label: "King's Gambit", Component: KingsGambit, warm: loadGambit },
   { id: "2048", label: "2048", Component: Game2048 },
   { id: "minesweeper", label: "Minesweeper", Component: Minesweeper },
 ];
@@ -59,6 +77,8 @@ export default function PlayPage() {
               <button
                 key={g.id}
                 onClick={() => setActive(g.id)}
+                onPointerEnter={g.warm}
+                onFocus={g.warm}
                 {...linkHover}
                 className={`relative px-2 sm:px-5 py-3 text-xs sm:text-sm tracking-wider transition-colors ${
                   active === g.id ? "text-accent" : "text-accent-muted hover:text-white"
