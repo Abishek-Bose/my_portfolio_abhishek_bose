@@ -1,5 +1,5 @@
-// Getting back to the top of the page: the floating [↑ TOP] label, the
-// footer's [↑ BACK TO TOP] link, and where a refreshed page starts.
+// Getting back to the top of the page: the [↑ TOP] button in the fixed corner,
+// the footer's [↑ BACK TO TOP] button, and where a refreshed page starts.
 
 // Moves the page to the top: a glide, or a jump for people who ask for reduced
 // motion. Focus then moves to the first link in the top bar, so a keyboard user
@@ -10,7 +10,9 @@ export function scrollToTop() {
   document.querySelector("nav a")?.focus({ preventScroll: true });
 }
 
-// The floating label shows once the page has scrolled this many screen heights.
+// The corner's [↑ TOP] shows once the page has scrolled this many screen
+// heights. Where the hero's links reach the corner (phones, short screens), the
+// whole corner waits for the same distance.
 export const BACK_TO_TOP_AFTER_SCREENS = 1;
 
 // The accessible name for both controls. Their visible text is bracket art

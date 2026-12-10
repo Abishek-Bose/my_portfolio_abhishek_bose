@@ -221,10 +221,11 @@ export default function HeroSection() {
                 </span>
               </p>
               {/* Bracket links, like the rest of the site's navigation. Each
-                  stays on one line; from md up they are text-3xl, eased down
+                  stays on one line, so below 360px they step down to text-xl
+                  to fit a 320px phone; from md up they are text-3xl, eased down
                   a little below about 830px so "[→ Know more about me]" fits
                   the copy column instead of running into the gutter. */}
-              <div className="flex flex-wrap gap-x-8 gap-y-3 mt-2 text-2xl md:text-[length:min(1.875rem,3.6vw)] md:leading-[1.2] font-medium tracking-wide">
+              <div className="flex flex-wrap gap-x-8 gap-y-3 mt-2 text-2xl max-[360px]:text-xl md:text-[length:min(1.875rem,3.6vw)] md:leading-[1.2] font-medium tracking-wide">
                 <div
                   className="reveal-fade flex flex-wrap gap-x-8 gap-y-3"
                   style={revealDelay(HERO_REVEAL.actions)}

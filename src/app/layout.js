@@ -3,7 +3,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import CustomCursor from "@/components/CustomCursor";
 import ClientProviders from "@/components/ClientProviders";
-import BackToTop from "@/components/BackToTop";
+import CornerDock from "@/components/CornerDock";
 import { siteConfig } from "@/lib/data";
 import { PERSON_NAME, baseOpenGraph } from "@/lib/seo";
 import { START_AT_TOP_SCRIPT } from "@/lib/scrollTop";
@@ -97,7 +97,7 @@ export default function RootLayout({ children }) {
           <CustomCursor />
           <Navbar />
           {children}
-          <BackToTop />
+          <CornerDock />
         </ClientProviders>
       </body>
     </html>
