@@ -102,7 +102,7 @@ export default function AboutMe() {
                       key={skill}
                       className="text-accent-muted text-base flex items-center gap-3"
                     >
-                      {/* Inherits the name's colour so the logo reads as part of the text, not a badge. */}
+                      {/* The logo is in its brand's colour; the name stays quiet beside it. */}
                       <SkillIcon name={skill} className="size-6 shrink-0" />
                       {skill}
                     </li>
