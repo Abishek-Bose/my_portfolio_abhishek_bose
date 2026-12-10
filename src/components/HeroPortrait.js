@@ -5,9 +5,9 @@ import { fetchPhoto } from "@/lib/portrait";
 
 // The hero's particle portrait: the photo is sampled into a grid of points of
 // light, each placed at its real depth from the photo's depth map. They fly in
-// from a scattered cloud, breathe slightly, push away from the cursor, and the
-// head turns towards it (or sways slowly without one), so the face shows its
-// shape. Mounted by HeroSection once the page has loaded; see
+// from a scattered cloud, breathe slightly, push away from the cursor or a
+// finger, and the head turns towards it (or sways slowly without one), so the
+// face shows its shape. Mounted by HeroSection once the page has loaded; see
 // src/lib/portrait.js for the settings. Drawn with a small raw WebGL program,
 // so no 3D library has to be downloaded.
 
@@ -23,8 +23,12 @@ const WORLD_HEIGHT = 185;
 const FIT = 0.94;
 // Building the points yields to the page after about this many milliseconds.
 const SLICE_MS = 8;
-// Once assembled and not interactive, the portrait is drawn at about 30 fps.
+// With the saver on, an assembled portrait that nothing touches is drawn at
+// about 30 fps.
 const IDLE_FRAME_MS = 30;
+// After a finger lifts, the push and head turn stay where they were this long
+// before easing out, so even a quick tap shows a reaction.
+const TOUCH_HOLD_MS = 600;
 // A lost WebGL context that is not restored within this time (the browser can
 // block WebGL for the page) gives way to the static photo.
 const RESTORE_WAIT_MS = 4000;
@@ -419,7 +423,9 @@ async function buildPoints(photo, count, isAlive, depthMap) {
  * @param {string} [depthSrc] depth map URL (white = nearest); without it, or
  *   if it fails to load, the portrait uses its flat relief
  * @param {number} points roughly how many points to sample
- * @param {boolean} interactive cursor push and head turn (desktop pointers)
+ * @param {boolean} saver phones and touch-first screens: draw at about 30 fps
+ *   while nothing touches the portrait (it reacts to a mouse, pen or finger
+ *   on every device)
  * @param {boolean} still reduced motion: the finished portrait, drawn once
  * @param {number} opacity overall strength of the light, 0-1
  * @param {() => void} onReady called once the first frame with points is drawn
@@ -429,7 +435,7 @@ export default function HeroPortrait({
   src,
   depthSrc,
   points,
-  interactive = false,
+  saver = false,
   still = false,
   opacity = 1,
   onReady,
@@ -478,6 +484,9 @@ export default function HeroPortrait({
     let push = 0;
     const mouseNdc = { x: 0, y: 0 };
     const pointer = { x: 0, y: 0, has: false, left: false };
+    // One finger: where it is, whether it is down, and, once it lifts, until
+    // when the effect is held and where on the portrait.
+    const touch = { x: 0, y: 0, active: false, holdUntil: 0, holdNdc: null };
     const projection = new Float32Array(16);
     const modelViewMat = new Float32Array(16);
 
@@ -622,37 +631,50 @@ export default function HeroPortrait({
       gl.drawArrays(gl.POINTS, 0, model.count);
     };
 
-    // Where the pointer is over the box, from its last known position, so that
-    // scrolling under a resting mouse is handled too.
-    const updatePointer = (dt) => {
-      let over = false;
-      if (pointer.has && !pointer.left) {
+    const toNdc = (x, y, rect) => ({
+      x: ((x - rect.left) / rect.width) * 2 - 1,
+      y: -((y - rect.top) / rect.height) * 2 + 1,
+    });
+    const insideBox = (x, y, rect) =>
+      rect.width > 0 &&
+      rect.height > 0 &&
+      x >= rect.left &&
+      x <= rect.right &&
+      y >= rect.top &&
+      y <= rect.bottom;
+
+    // Where the pointer or finger is over the box, from its last known
+    // position, so that scrolling under a resting mouse is handled too.
+    const updatePointer = (dt, now) => {
+      let target = null;
+      const live = touch.active ? touch : pointer.has && !pointer.left ? pointer : null;
+      if (live) {
         const rect = container.getBoundingClientRect();
-        over =
-          pointer.x >= rect.left &&
-          pointer.x <= rect.right &&
-          pointer.y >= rect.top &&
-          pointer.y <= rect.bottom &&
-          rect.width > 0 &&
-          rect.height > 0;
-        if (over) {
-          const nx = ((pointer.x - rect.left) / rect.width) * 2 - 1;
-          const ny = -((pointer.y - rect.top) / rect.height) * 2 + 1;
-          const follow = push < 0.01 ? 1 : 1 - Math.pow(1 - 0.12, dt * 60);
-          mouseNdc.x = lerp(mouseNdc.x, nx, follow);
-          mouseNdc.y = lerp(mouseNdc.y, ny, follow);
-        }
+        if (insideBox(live.x, live.y, rect)) target = toNdc(live.x, live.y, rect);
+      } else if (now < touch.holdUntil) {
+        // A lifted finger: stay with the spot on the portrait where it lifted.
+        // The page position is not read again, so scrolling on does not drag
+        // the effect across the face.
+        target = touch.holdNdc;
+      }
+      const ease = 1 - Math.pow(1 - 0.12, dt * 60);
+      if (target) {
+        const follow = push < 0.01 ? 1 : ease;
+        mouseNdc.x = lerp(mouseNdc.x, target.x, follow);
+        mouseNdc.y = lerp(mouseNdc.y, target.y, follow);
       }
       // Ease the strength in and out; the last position is kept while it fades.
-      const ease = 1 - Math.pow(1 - 0.12, dt * 60);
-      push = lerp(push, over ? 1 : 0, ease);
-      if (push < 0.002 && !over) push = 0;
+      push = lerp(push, target ? 1 : 0, ease);
+      if (push < 0.002 && !target) push = 0;
     };
 
     const frame = (now) => {
       raf = 0;
       if (cancelled || failed || lost || !onScreen) return;
-      if (!interactive && assemble > 0.995 && lastTime && now - lastTime < IDLE_FRAME_MS) {
+      // Only the push counts here: a finger elsewhere on the page, scrolling it,
+      // is no reason to draw more often. One on the portrait is picked up by the
+      // next idle frame.
+      if (saver && push === 0 && assemble > 0.995 && lastTime && now - lastTime < IDLE_FRAME_MS) {
         raf = requestAnimationFrame(frame);
         return;
       }
@@ -662,16 +684,13 @@ export default function HeroPortrait({
       // Assemble over roughly two seconds, frame-rate independent.
       assemble = lerp(assemble, 1, 1 - Math.pow(1 - 0.035, dt * 60));
 
-      let aimX = 0;
-      let aimY = 0;
-      if (interactive) {
-        updatePointer(dt);
-        // Turn towards the cursor, more the nearer it is to the box's edges.
-        aimY = mouseNdc.x * TURN_Y * push;
-        aimX = -mouseNdc.y * TURN_X * push;
-      }
-      // Without a pointer (always, on phones) the head sways slowly, so the
-      // face's depth still shows; the pointer takes over as it arrives.
+      updatePointer(dt, now);
+      // Turn towards the cursor or finger, more the nearer it is to the box's
+      // edges.
+      let aimY = mouseNdc.x * TURN_Y * push;
+      let aimX = -mouseNdc.y * TURN_X * push;
+      // Without a pointer the head sways slowly, so the face's depth still
+      // shows; the pointer or finger takes over as it arrives.
       const idle = 1 - push;
       const t = now / 1000;
       aimY += Math.sin(t * SWAY_SPEED) * SWAY_Y * idle;
@@ -690,18 +709,68 @@ export default function HeroPortrait({
       raf = requestAnimationFrame(frame);
     };
 
+    // A mouse or pen. A finger is handled by the touch events below.
     const onPointerMove = (e) => {
+      if (e.pointerType === "touch") return;
+      touch.active = false;
+      touch.holdUntil = 0;
       pointer.x = e.clientX;
       pointer.y = e.clientY;
       pointer.has = true;
       pointer.left = false;
     };
     const onPointerOut = (e) => {
+      if (e.pointerType === "touch") return;
       if (!e.relatedTarget) pointer.left = true;
     };
-    if (interactive && !still) {
+
+    // A finger uses touch events, not pointer events: the browser cancels the
+    // pointer as soon as a vertical drag becomes a scroll, while touchmove
+    // keeps coming, so the face keeps following during a scroll. They are
+    // passive and never prevent the default, so the page scrolls as usual.
+    // One finger only: a second finger (a pinch) lets go.
+    const letGo = () => {
+      touch.active = false;
+      touch.holdUntil = 0;
+    };
+    const onTouchStart = (e) => {
+      if (e.touches.length !== 1) {
+        letGo();
+        return;
+      }
+      touch.x = e.touches[0].clientX;
+      touch.y = e.touches[0].clientY;
+      touch.active = true;
+      touch.holdUntil = 0;
+      // A mouse that is also attached waits until it moves again.
+      pointer.left = true;
+    };
+    const onTouchMove = (e) => {
+      if (e.touches.length !== 1) {
+        letGo();
+        return;
+      }
+      if (!touch.active) return;
+      touch.x = e.touches[0].clientX;
+      touch.y = e.touches[0].clientY;
+    };
+    const onTouchEnd = (e) => {
+      if (!touch.active) return;
+      touch.active = false;
+      // Another finger still down (end of a pinch): no hold.
+      if (e.touches.length > 0) return;
+      const rect = container.getBoundingClientRect();
+      if (!insideBox(touch.x, touch.y, rect)) return;
+      touch.holdUntil = performance.now() + TOUCH_HOLD_MS;
+      touch.holdNdc = toNdc(touch.x, touch.y, rect);
+    };
+    if (!still) {
       window.addEventListener("pointermove", onPointerMove, { passive: true });
       document.addEventListener("pointerout", onPointerOut);
+      window.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: true });
+      window.addEventListener("touchend", onTouchEnd, { passive: true });
+      window.addEventListener("touchcancel", letGo, { passive: true });
     }
 
     const onContextLost = (e) => {
@@ -747,7 +816,15 @@ export default function HeroPortrait({
     // queue up before the callback runs; the last one is the current state.
     const visibilityObserver = new IntersectionObserver((entries) => {
       onScreen = entries[entries.length - 1].isIntersecting;
-      if (onScreen) start();
+      if (onScreen) {
+        start();
+      } else if (saver) {
+        // Scrolling away with a finger on the portrait is normal on a phone.
+        // Nothing eases while drawing is stopped, so let go here, or the face
+        // would still be pushed when the visitor comes back.
+        push = 0;
+        touch.holdUntil = 0;
+      }
     });
     visibilityObserver.observe(container);
 
@@ -799,6 +876,10 @@ export default function HeroPortrait({
       raf = 0;
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerout", onPointerOut);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", letGo);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
       resizeObserver.disconnect();
@@ -807,7 +888,7 @@ export default function HeroPortrait({
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       canvas.remove();
     };
-  }, [src, depthSrc, points, interactive, still, opacity]);
+  }, [src, depthSrc, points, saver, still, opacity]);
 
   return <div ref={containerRef} className="absolute inset-0" aria-hidden="true" />;
 }

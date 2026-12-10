@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { sShoot, sEnemyHit, sPlayerHit, sSpaceOver } from "@/lib/sound";
 import { usePersistentNumber } from "@/lib/usePersistentNumber";
 import { useCursorHover } from "@/lib/CursorContext";
+import { DPad, PadButton } from "@/components/GamePad";
 
 const W = 500;
 const H = 320;
@@ -321,9 +322,11 @@ export default function SpaceImpact() {
   };
 
   return (
-    <div className="flex flex-col items-center gap-6 w-full" style={{ maxWidth: W }}>
+    // Held sideways, the board's width (--bw) is the largest that fits both the
+    // height below the navbar and the width left beside the d-pad and FIRE.
+    <div className="flex flex-col items-center gap-6 w-full max-w-[500px] touch-wide:grid touch-wide:max-w-none touch-wide:grid-cols-[auto_var(--bw)_auto] touch-wide:justify-center touch-wide:gap-x-4 touch-wide:gap-y-3 touch-wide:[--side:20rem] touch-wide:md:[--side:25.5rem] touch-wide:[--bw:min(500px,calc((100svh-7.5rem)*1.5625),calc(100vw-var(--side)))]">
       {/* HUD */}
-      <div className="w-full flex items-center justify-between text-sm">
+      <div className="w-full flex items-center justify-between text-sm touch-wide:col-start-2 touch-wide:row-start-1">
         <div className="text-accent-muted">
           Score: <span className="text-white font-mono">{score}</span>
         </div>
@@ -342,7 +345,7 @@ export default function SpaceImpact() {
 
       {/* Canvas */}
       <div
-        className="relative w-full rounded-lg overflow-hidden border border-border"
+        className="relative w-full rounded-lg overflow-hidden border border-border touch-wide:col-start-2 touch-wide:row-start-2"
         style={{ maxWidth: W, aspectRatio: `${W} / ${H}`, cursor: "none" }}
       >
         <canvas
@@ -365,8 +368,8 @@ export default function SpaceImpact() {
               LAUNCH
             </button>
             <div className="mt-4 text-xs text-accent-muted text-center px-4">
-              <span className="hidden md:inline">Arrows / WASD to move &middot; Space to shoot</span>
-              <span className="md:hidden">D-pad to move &middot; FIRE to shoot</span>
+              <span className="touch-ui:hidden">Arrows / WASD to move &middot; Space to shoot</span>
+              <span className="hidden touch-ui:inline">D-pad to move &middot; FIRE to shoot</span>
             </div>
           </div>
         )}
@@ -391,57 +394,25 @@ export default function SpaceImpact() {
         )}
       </div>
 
-      {/* Mobile controls */}
-      <div className="md:hidden w-full flex items-center justify-between" style={{ touchAction: "manipulation" }}>
-        <div className="grid grid-cols-3 gap-2 w-36">
-          <div />
-          <button
-            onTouchStart={(e) => { e.preventDefault(); setKey("up", true); }}
-            onTouchEnd={(e) => { e.preventDefault(); setKey("up", false); }}
-            onTouchCancel={() => setKey("up", false)}
-            className="h-12 border border-border rounded flex items-center justify-center text-accent-muted active:bg-dark-tertiary active:text-white"
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M8 2 L8 14 M3 7 L8 2 L13 7" /></svg>
-          </button>
-          <div />
-          <button
-            onTouchStart={(e) => { e.preventDefault(); setKey("left", true); }}
-            onTouchEnd={(e) => { e.preventDefault(); setKey("left", false); }}
-            onTouchCancel={() => setKey("left", false)}
-            className="h-12 border border-border rounded flex items-center justify-center text-accent-muted active:bg-dark-tertiary active:text-white"
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 8 L14 8 M7 3 L2 8 L7 13" /></svg>
-          </button>
-          <div className="h-12 border border-border rounded opacity-30" />
-          <button
-            onTouchStart={(e) => { e.preventDefault(); setKey("right", true); }}
-            onTouchEnd={(e) => { e.preventDefault(); setKey("right", false); }}
-            onTouchCancel={() => setKey("right", false)}
-            className="h-12 border border-border rounded flex items-center justify-center text-accent-muted active:bg-dark-tertiary active:text-white"
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 8 L14 8 M9 3 L14 8 L9 13" /></svg>
-          </button>
-          <div />
-          <button
-            onTouchStart={(e) => { e.preventDefault(); setKey("down", true); }}
-            onTouchEnd={(e) => { e.preventDefault(); setKey("down", false); }}
-            onTouchCancel={() => setKey("down", false)}
-            className="h-12 border border-border rounded flex items-center justify-center text-accent-muted active:bg-dark-tertiary active:text-white"
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M8 2 L8 14 M3 9 L8 14 L13 9" /></svg>
-          </button>
-          <div />
-        </div>
-        <button
-          onTouchStart={(e) => {
-            e.preventDefault();
+      {/* Touch pads: one set, moved beside the board by CSS when the screen is wide and sideways */}
+      <div className="hidden touch-ui:flex touch-wide:contents w-full items-center justify-between">
+        <DPad
+          className="touch-wide:col-start-1 touch-wide:row-start-2 touch-wide:self-center"
+          onPress={(dir) => setKey(dir, true)}
+          onRelease={(dir) => setKey(dir, false)}
+          center={<div className="h-12 md:h-14 border border-border rounded opacity-30" />}
+        />
+        <PadButton
+          label="Fire"
+          onPress={() => {
             if (gameState === "idle" || gameState === "over") start();
             else shoot();
           }}
-          className="h-16 w-20 border border-accent rounded-full flex items-center justify-center text-accent text-xs tracking-widest active:bg-accent active:text-black"
+          look="h-16 w-20 md:h-20 md:w-24 border-accent rounded-full text-accent text-xs tracking-widest active:bg-accent active:text-black"
+          className="touch-wide:col-start-3 touch-wide:row-start-2 touch-wide:self-center"
         >
           FIRE
-        </button>
+        </PadButton>
       </div>
     </div>
   );

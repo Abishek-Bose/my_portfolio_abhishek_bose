@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+/* Screens played by touch: every phone width, plus anything wider whose main
+   pointer is a finger (tablets, and phones held sideways). A width alone would
+   take a tablet for a desktop and hide the games' on-screen buttons there. */
+@custom-variant touch-ui {
+  @media (width < 48rem), (pointer: coarse) {
+    @slot;
+  }
+}
+/* Touch screens held sideways, from small phones to tablets: too short for a
+   game with its buttons below it, so the buttons go beside it. */
+@custom-variant touch-wide {
+  @media (width >= 35rem) and (pointer: coarse) and (orientation: landscape) {
+    @slot;
+  }
+}
+
 :root {
   /* --- Brand ramp: forest → spring → acid --- */
   --brand-deep: #0a8a58; /* forest */

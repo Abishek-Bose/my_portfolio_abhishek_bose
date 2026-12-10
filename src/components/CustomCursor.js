@@ -61,7 +61,13 @@ export default function CustomCursor() {
   useEffect(() => {
     if (isMobile) return;
 
+    // Only a real mouse or pen drives the cursor. After a tap a touch screen
+    // fakes mouse events, so those are told apart by the pointer events, whose
+    // pointerType says what actually moved.
+    const isFinger = (e) => e.pointerType === "touch";
+
     const handleMouseMove = (e) => {
+      if (isFinger(e)) return;
       mousePos.current = { x: e.clientX, y: e.clientY };
       // Jump to position on first move (no fly-in)
       if (firstMove.current) {
@@ -74,17 +80,20 @@ export default function CustomCursor() {
       }
     };
 
-    const handleMouseLeave = () => {
+    const handleMouseLeave = (e) => {
+      if (isFinger(e)) return;
       visible.current = false;
       if (containerRef.current) containerRef.current.style.opacity = "0";
     };
 
-    const handleMouseEnter = () => {
+    const handleMouseEnter = (e) => {
+      if (isFinger(e)) return;
       visible.current = true;
       if (containerRef.current) containerRef.current.style.opacity = "1";
     };
 
-    const handleMouseDown = () => {
+    const handleMouseDown = (e) => {
+      if (isFinger(e)) return;
       clicking.current = true;
     };
 
@@ -236,20 +245,23 @@ export default function CustomCursor() {
       rafId.current = requestAnimationFrame(animate);
     }
 
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    document.addEventListener("mouseleave", handleMouseLeave);
-    document.addEventListener("mouseenter", handleMouseEnter);
-    window.addEventListener("mousedown", handleMouseDown);
-    window.addEventListener("mouseup", handleMouseUp);
+    const root = document.documentElement;
+    window.addEventListener("pointermove", handleMouseMove, { passive: true });
+    root.addEventListener("pointerleave", handleMouseLeave);
+    root.addEventListener("pointerenter", handleMouseEnter);
+    window.addEventListener("pointerdown", handleMouseDown);
+    window.addEventListener("pointerup", handleMouseUp);
+    window.addEventListener("pointercancel", handleMouseUp);
 
     rafId.current = requestAnimationFrame(animate);
 
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseleave", handleMouseLeave);
-      document.removeEventListener("mouseenter", handleMouseEnter);
-      window.removeEventListener("mousedown", handleMouseDown);
-      window.removeEventListener("mouseup", handleMouseUp);
+      window.removeEventListener("pointermove", handleMouseMove);
+      root.removeEventListener("pointerleave", handleMouseLeave);
+      root.removeEventListener("pointerenter", handleMouseEnter);
+      window.removeEventListener("pointerdown", handleMouseDown);
+      window.removeEventListener("pointerup", handleMouseUp);
+      window.removeEventListener("pointercancel", handleMouseUp);
       if (rafId.current) cancelAnimationFrame(rafId.current);
     };
   }, [

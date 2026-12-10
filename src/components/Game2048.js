@@ -274,8 +274,8 @@ export default function Game2048() {
       {/* Controls hint + restart */}
       <div className="w-full flex items-center justify-between">
         <div className="text-xs text-accent-muted">
-          <span className="hidden md:inline">Arrow keys or WASD</span>
-          <span className="md:hidden">Swipe to move</span>
+          <span className="touch-ui:hidden">Arrow keys or WASD</span>
+          <span className="hidden touch-ui:inline">Swipe to move</span>
         </div>
         <button
           {...linkHover}

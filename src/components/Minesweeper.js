@@ -346,8 +346,8 @@ export default function Minesweeper() {
       {/* Controls hint + restart */}
       <div className="w-full flex items-center justify-between">
         <div className="text-xs text-accent-muted">
-          <span className="hidden md:inline">Click to reveal &middot; Right-click to flag</span>
-          <span className="md:hidden">Tap to reveal &middot; Long-press to flag</span>
+          <span className="touch-ui:hidden">Click to reveal &middot; Right-click to flag</span>
+          <span className="hidden touch-ui:inline">Tap to reveal &middot; Long-press to flag</span>
         </div>
         <button
           {...linkHover}

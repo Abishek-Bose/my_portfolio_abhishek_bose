@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { sEat, sDie } from "@/lib/sound";
 import { usePersistentNumber } from "@/lib/usePersistentNumber";
 import { useCursorHover } from "@/lib/CursorContext";
+import { DPad, PadButton } from "@/components/GamePad";
 
 const CELL_SIZE = 20;
 const GRID_W = 25;
@@ -20,6 +21,13 @@ const DIRECTIONS = {
   s: { x: 0, y: 1 },
   a: { x: -1, y: 0 },
   d: { x: 1, y: 0 },
+};
+
+const PAD_DIRECTIONS = {
+  up: { x: 0, y: -1 },
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
 };
 
 const COLORS = {
@@ -351,7 +359,8 @@ export default function SnakeGame() {
     return () => window.removeEventListener("keydown", handleKey);
   }, [gameState, startGame, togglePause]);
 
-  const handleDpad = (dir) => {
+  const handleDpad = (name) => {
+    const dir = PAD_DIRECTIONS[name];
     if (gameState === "idle" || gameState === "over") startGame();
     dirQueue.current.push(dir);
   };
@@ -372,7 +381,9 @@ export default function SnakeGame() {
     const absDy = Math.abs(dy);
 
     if (Math.max(absDx, absDy) < 20) {
-      // Tap — start or pause
+      // Tap — start or pause. Without this, the click that follows the tap
+      // lands on the RESUME button that has just appeared under the finger.
+      if (e.cancelable) e.preventDefault();
       if (gameState === "idle" || gameState === "over") {
         startGame();
       } else {
@@ -395,10 +406,16 @@ export default function SnakeGame() {
     touchStart.current = null;
   };
 
+  const centerLabel =
+    gameState === "playing" ? "Pause" : gameState === "paused" ? "Resume" : gameState === "over" ? "Play again" : "Start";
+
   return (
-    <div className="flex flex-col items-center gap-6 w-full" style={{ maxWidth: CANVAS_W }}>
+    // Held sideways, the board's width (--bw) is the largest that fits both the
+    // height below the navbar and the width left with the d-pad on one side and
+    // the same space on the other, which keeps the board centred.
+    <div className="flex flex-col items-center gap-6 w-full max-w-[500px] touch-wide:grid touch-wide:max-w-none touch-wide:grid-cols-[1fr_var(--bw)_1fr] touch-wide:justify-center touch-wide:gap-x-4 touch-wide:gap-y-3 touch-wide:[--side:25rem] touch-wide:md:[--side:31rem] touch-wide:[--bw:min(500px,calc(100svh-7.5rem),calc(100vw-var(--side)))]">
       {/* Score bar */}
-      <div className="w-full flex items-center justify-between">
+      <div className="w-full flex items-center justify-between touch-wide:col-start-2 touch-wide:row-start-1">
         <div className="text-sm text-accent-muted">
           Score: <span className="text-white font-mono">{score}</span>
         </div>
@@ -409,7 +426,7 @@ export default function SnakeGame() {
 
       {/* Game canvas */}
       <div
-        className="relative rounded-lg overflow-hidden border border-border w-full"
+        className="relative rounded-lg overflow-hidden border border-border w-full touch-wide:col-start-2 touch-wide:row-start-2"
         style={{ maxWidth: CANVAS_W, aspectRatio: `${GRID_W} / ${GRID_H}`, cursor: "none" }}
       >
         <canvas
@@ -437,8 +454,8 @@ export default function SnakeGame() {
               PLAY
             </button>
             <div className="mt-4 text-xs text-accent-muted">
-              <span className="hidden md:inline">Arrow keys or WASD to move &middot; Space to pause</span>
-              <span className="md:hidden">Swipe to move &middot; Tap to pause</span>
+              <span className="touch-ui:hidden">Arrow keys or WASD to move &middot; Space to pause</span>
+              <span className="hidden touch-ui:inline">Swipe or use the buttons to move &middot; Tap to pause</span>
             </div>
           </div>
         )}
@@ -476,46 +493,24 @@ export default function SnakeGame() {
         )}
       </div>
 
-      {/* Mobile D-pad */}
-      <div className="md:hidden grid grid-cols-3 gap-2 w-36" style={{ touchAction: "manipulation" }}>
-        <div />
-        <button
-          onTouchStart={(e) => { e.preventDefault(); handleDpad({ x: 0, y: -1 }); }}
-          className="h-12 border border-border rounded flex items-center justify-center text-accent-muted active:bg-dark-tertiary active:text-white"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M8 2 L8 14 M3 7 L8 2 L13 7" /></svg>
-        </button>
-        <div />
-        <button
-          onTouchStart={(e) => { e.preventDefault(); handleDpad({ x: -1, y: 0 }); }}
-          className="h-12 border border-border rounded flex items-center justify-center text-accent-muted active:bg-dark-tertiary active:text-white"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 8 L14 8 M7 3 L2 8 L7 13" /></svg>
-        </button>
-        <button
-          onTouchStart={(e) => {
-            e.preventDefault();
-            if (gameState === "idle" || gameState === "over") startGame();
-            else togglePause();
-          }}
-          className="h-12 border border-border rounded flex items-center justify-center text-xs text-accent-muted active:bg-dark-tertiary active:text-white"
-        >
-          {gameState === "playing" ? "||" : "GO"}
-        </button>
-        <button
-          onTouchStart={(e) => { e.preventDefault(); handleDpad({ x: 1, y: 0 }); }}
-          className="h-12 border border-border rounded flex items-center justify-center text-accent-muted active:bg-dark-tertiary active:text-white"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 8 L14 8 M9 3 L14 8 L9 13" /></svg>
-        </button>
-        <div />
-        <button
-          onTouchStart={(e) => { e.preventDefault(); handleDpad({ x: 0, y: 1 }); }}
-          className="h-12 border border-border rounded flex items-center justify-center text-accent-muted active:bg-dark-tertiary active:text-white"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M8 2 L8 14 M3 9 L8 14 L13 9" /></svg>
-        </button>
-        <div />
+      {/* Touch pads: one set, moved beside the board by CSS when the screen is wide and sideways */}
+      <div className="hidden touch-ui:block touch-wide:contents">
+        <DPad
+          className="touch-wide:col-start-1 touch-wide:row-start-2 touch-wide:justify-self-end touch-wide:self-center"
+          onPress={handleDpad}
+          center={
+            <PadButton
+              label={centerLabel}
+              onPress={() => {
+                if (gameState === "idle" || gameState === "over") startGame();
+                else togglePause();
+              }}
+              className="text-xs"
+            >
+              {gameState === "playing" ? "||" : "GO"}
+            </PadButton>
+          }
+        />
       </div>
     </div>
   );

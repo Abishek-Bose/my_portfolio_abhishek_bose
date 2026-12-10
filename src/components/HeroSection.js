@@ -31,8 +31,9 @@ export default function HeroSection() {
 
   // The portrait starts after the page has loaded and gone idle, so the hero
   // text paints first. Its point count (from the box's measured size) and
-  // interactivity are fixed at that moment, so rotating a phone does not
-  // rebuild it.
+  // frame-rate saver are fixed at that moment, so rotating a phone does not
+  // rebuild it. Every device reacts to the pointer or a finger; the saver only
+  // trims the idle frame rate on phones and touch-first screens.
   const [portrait, setPortrait] = useState(null);
   const [portraitShown, setPortraitShown] = useState(false);
   const [portraitFailed, setPortraitFailed] = useState(false);
@@ -50,7 +51,7 @@ export default function HeroSection() {
         const finePointer = window.matchMedia("(pointer: fine)").matches;
         setPortrait({
           points: portraitPoints(width, height),
-          interactive: !phone && finePointer,
+          saver: phone || !finePointer,
         });
       }),
     [],
@@ -118,11 +119,14 @@ export default function HeroSection() {
         }
       >
         {/* The box keeps its size before the portrait arrives, so the copy
-            never moves when it does. */}
+            never moves when it does. It takes touches so the face can follow
+            a finger; touch-pan-y keeps vertical scrolling and pinch zoom, so
+            a sideways drag moves the face instead of going back a page, and
+            select-none stops a long press selecting nearby text. */}
         <div
           ref={boxRef}
           aria-hidden="true"
-          className="relative w-full order-2 md:order-0 h-[50vh] max-h-112 md:h-[min(78vh,760px)] md:max-h-none pointer-events-none"
+          className="relative w-full order-2 md:order-0 h-[50vh] max-h-112 md:h-[min(78vh,760px)] md:max-h-none touch-pan-y touch-pinch-zoom select-none"
         >
           {portraitFailed ? (
             <Image
@@ -131,7 +135,7 @@ export default function HeroSection() {
               fill
               loading="eager"
               sizes="(min-width: 768px) 40vw, 100vw"
-              className="reveal-fade object-contain opacity-80"
+              className="reveal-fade object-contain opacity-80 pointer-events-none"
             />
           ) : (
             portrait && (
@@ -143,7 +147,7 @@ export default function HeroSection() {
                   src={PORTRAIT.src}
                   depthSrc={PORTRAIT.depthSrc}
                   points={portrait.points}
-                  interactive={portrait.interactive}
+                  saver={portrait.saver}
                   still={reducedMotion}
                   opacity={PORTRAIT.opacity}
                   onReady={() => setPortraitShown(true)}
