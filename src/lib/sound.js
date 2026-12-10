@@ -258,3 +258,31 @@ export const sFlag = () =>
   play({ freq: 550, duration: 0.08, type: "triangle", volume: 0.07 });
 export const sBoom = () => noiseBurst({ duration: 0.5, volume: 0.35, lowpass: 700 });
 export const sMineWin = () => sequence([523, 659, 784, 1047], { type: "sine", step: 0.1, noteDur: 0.3, volume: 0.09 });
+
+// --- Chess ---
+// A quiet wooden tap for a move, a duller knock with more air for a capture.
+export const sChessMove = () => {
+  play({ freq: 210, sweepTo: 150, duration: 0.07, type: "sine", volume: 0.1 });
+  noiseBurst({ duration: 0.04, volume: 0.1, lowpass: 2200 });
+};
+export const sChessCapture = () => {
+  play({ freq: 170, sweepTo: 80, duration: 0.12, type: "triangle", volume: 0.12 });
+  noiseBurst({ duration: 0.12, volume: 0.22, lowpass: 1400 });
+};
+export const sChessCheck = () =>
+  sequence([620, 830], { type: "triangle", step: 0.07, noteDur: 0.14, volume: 0.09 });
+// Two taps, the king's and then the rook's.
+export const sChessCastle = () =>
+  sequence([196, 262], { type: "sine", step: 0.09, noteDur: 0.1, volume: 0.1 });
+export const sChessPromote = () =>
+  sequence([392, 523, 659, 784], { type: "triangle", step: 0.07, noteDur: 0.2, volume: 0.08 });
+// outcome: "win" climbs, "lose" falls, "draw" settles on one note twice.
+export const sChessEnd = (outcome) => {
+  if (outcome === "win") {
+    sequence([523, 659, 784, 1047], { type: "triangle", step: 0.1, noteDur: 0.3, volume: 0.09 });
+  } else if (outcome === "lose") {
+    sequence([392, 330, 262, 196], { type: "triangle", step: 0.14, noteDur: 0.3, volume: 0.08 });
+  } else {
+    sequence([440, 440], { type: "sine", step: 0.16, noteDur: 0.3, volume: 0.08 });
+  }
+};

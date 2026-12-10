@@ -28,9 +28,20 @@ const KingsGambit = dynamic(loadGambit, {
   ),
 });
 
+// Chess is the biggest game and the only one that starts a worker, so it loads
+// when the Play page does but never in the server's HTML. The placeholder holds
+// the board's place so nothing jumps.
+const ChessGame = dynamic(() => import("@/components/ChessGame"), {
+  ssr: false,
+  loading: () => (
+    <div className="aspect-square w-full max-w-[500px] rounded-lg border border-border bg-dark-secondary" />
+  ),
+});
+
 const GAMES = [
   { id: "snake", label: "Snake", Component: SnakeGame },
   { id: "gambit", label: "King's Gambit", Component: KingsGambit, warm: loadGambit },
+  { id: "chess", label: "Chess", Component: ChessGame },
   { id: "2048", label: "2048", Component: Game2048 },
   { id: "minesweeper", label: "Minesweeper", Component: Minesweeper },
 ];
@@ -70,9 +81,9 @@ export default function PlayPage() {
           transition={{ duration: 0.6, delay: 0.3, ease: "easeOut" }}
           className="mt-12 flex items-start sm:items-center justify-between border-b border-border"
         >
-          {/* 2x2 grid under sm so all four tabs fit; cells hug their labels so the
+          {/* Two columns under sm so all five tabs fit; cells hug their labels so the
               underline stays under the text. Flex row from sm up as before */}
-          <div className="grid grid-cols-[repeat(2,max-content)] justify-items-start sm:flex sm:items-center sm:gap-2">
+          <div className="grid grid-cols-[repeat(2,max-content)] justify-items-start sm:flex sm:items-center sm:gap-1 md:gap-2">
             {GAMES.map((g) => (
               <button
                 key={g.id}
@@ -80,7 +91,7 @@ export default function PlayPage() {
                 onPointerEnter={g.warm}
                 onFocus={g.warm}
                 {...linkHover}
-                className={`relative px-2 sm:px-5 py-3 text-xs sm:text-sm tracking-wider transition-colors ${
+                className={`relative px-2 sm:px-3 md:px-5 py-3 text-xs sm:text-sm tracking-wider transition-colors ${
                   active === g.id ? "text-accent" : "text-accent-muted hover:text-white"
                 }`}
               >

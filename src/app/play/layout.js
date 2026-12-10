@@ -6,7 +6,7 @@ export async function generateMetadata(_props, parent) {
   return {
     title: "Play",
     description:
-      "Play browser games built into the portfolio: Snake, 2048, Minesweeper and King's Gambit, a shooter where every enemy is a chess piece.",
+      "Play browser games built into the portfolio: Snake, King's Gambit (a shooter where every enemy is a chess piece), chess against the computer or a friend, 2048 and Minesweeper.",
     alternates: { canonical: "/play" },
     openGraph: await subpageOpenGraph("/play", parent),
   };
