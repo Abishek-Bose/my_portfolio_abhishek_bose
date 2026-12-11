@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import Footer from "@/components/Footer";
@@ -54,6 +54,44 @@ export default function PlayPage() {
 
   const toggleMute = () => setMuted(!muted);
 
+  // On phones the five tabs are wider than the screen, so they scroll sideways
+  // in one row instead of wrapping onto three. A fade marks each side that has
+  // more tabs; the chosen tab is brought fully into view.
+  const tabsRef = useRef(null);
+  const [more, setMore] = useState({ left: false, right: false });
+  useEffect(() => {
+    const row = tabsRef.current;
+    if (!row) return;
+    const measure = () => {
+      const left = row.scrollLeft > 1;
+      const right = row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
+      setMore((m) => (m.left === left && m.right === right ? m : { left, right }));
+    };
+    measure();
+    row.addEventListener("scroll", measure, { passive: true });
+    const ro = new ResizeObserver(measure);
+    ro.observe(row);
+    return () => {
+      row.removeEventListener("scroll", measure);
+      ro.disconnect();
+    };
+  }, []);
+  useEffect(() => {
+    const row = tabsRef.current;
+    const tab = row?.querySelector('[aria-current="true"]');
+    if (!row || !tab) return;
+    // Scrolls the row only, never the page, with room for the fades.
+    const pad = 24;
+    const start = tab.offsetLeft - pad;
+    const end = tab.offsetLeft + tab.offsetWidth + pad - row.clientWidth;
+    const target = row.scrollLeft > start ? start : row.scrollLeft < end ? end : row.scrollLeft;
+    if (target !== row.scrollLeft) row.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
+  }, [active]);
+  const tabsMask =
+    more.left || more.right
+      ? `linear-gradient(to right, ${more.left ? "transparent 0, #000 2rem" : "#000 0"}, ${more.right ? "#000 calc(100% - 2rem), transparent 100%" : "#000 100%"})`
+      : undefined;
+
   return (
     <main className="min-h-screen bg-dark text-white">
       <section className="pt-32 pb-20 px-6 md:px-12 max-w-7xl mx-auto">
@@ -79,19 +117,25 @@ export default function PlayPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3, ease: "easeOut" }}
-          className="mt-12 flex items-start sm:items-center justify-between border-b border-border"
+          className="mt-12 flex items-center justify-between gap-2 border-b border-border"
         >
-          {/* Two columns under sm so all five tabs fit; cells hug their labels so the
-              underline stays under the text. Flex row from sm up as before */}
-          <div className="grid grid-cols-[repeat(2,max-content)] justify-items-start sm:flex sm:items-center sm:gap-1 md:gap-2">
+          {/* One row that scrolls sideways when it does not fit. It overlaps the
+              border by a pixel so the underline sits on it, inside the row,
+              which clips anything outside it. */}
+          <div
+            ref={tabsRef}
+            className="-mb-px flex min-w-0 items-center overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-1 md:gap-2"
+            style={{ maskImage: tabsMask, WebkitMaskImage: tabsMask }}
+          >
             {GAMES.map((g) => (
               <button
                 key={g.id}
                 onClick={() => setActive(g.id)}
+                aria-current={active === g.id ? "true" : undefined}
                 onPointerEnter={g.warm}
                 onFocus={g.warm}
                 {...linkHover}
-                className={`relative px-2 sm:px-3 md:px-5 py-3 text-xs sm:text-sm tracking-wider transition-colors ${
+                className={`relative shrink-0 whitespace-nowrap px-3 md:px-5 py-3 text-xs sm:text-sm tracking-wider transition-colors ${
                   active === g.id ? "text-accent" : "text-accent-muted hover:text-white"
                 }`}
               >
@@ -99,19 +143,19 @@ export default function PlayPage() {
                 {active === g.id && (
                   <motion.span
                     layoutId="game-tab-underline"
-                    className="absolute left-0 right-0 -bottom-px h-px bg-accent"
+                    className="absolute left-0 right-0 bottom-0 h-px bg-accent"
                   />
                 )}
               </button>
             ))}
           </div>
-          {/* Taller under sm so the tap target matches the 40px tabs */}
+          {/* Taller under sm so the tap target matches the tabs */}
           <button
             onClick={toggleMute}
             {...linkHover}
             aria-label={muted ? "Unmute sound" : "Mute sound"}
             title={muted ? "Unmute" : "Mute"}
-            className="px-3 py-3 sm:py-2 text-accent-muted hover:text-accent transition-colors"
+            className="shrink-0 px-3 py-3 sm:py-2 text-accent-muted hover:text-accent transition-colors"
           >
             {muted ? (
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
