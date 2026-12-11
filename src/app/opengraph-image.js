@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 // twitter-image.js reuses this image but declares its own copy of these
 // exports; keep the two files in sync.
-export const alt = "Abishek Bose - Full Stack Developer";
+export const alt = "Abishek Bose - Senior Full Stack Developer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -45,7 +45,7 @@ export default function Image() {
           ABISHEK BOSE
         </div>
         <div style={{ display: "flex", marginTop: 32, fontSize: 56, color: "#e7e9ec" }}>
-          Full Stack Developer
+          Senior Full Stack Developer
         </div>
       </div>
     ),

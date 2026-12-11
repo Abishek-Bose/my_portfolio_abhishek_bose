@@ -6,7 +6,7 @@ export async function generateMetadata(_props, parent) {
   return {
     title: "About Me",
     description:
-      "About Abishek Bose: background, skills and experience as a Full Stack Developer.",
+      "About Abishek Bose: background, skills and experience as a Senior Full Stack Developer.",
     alternates: { canonical: "/about-me" },
     openGraph: await subpageOpenGraph("/about-me", parent),
   };

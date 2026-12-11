@@ -38,15 +38,16 @@ export const metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
   // Subpages set their own title; the template appends the brand.
   title: {
-    default: `${PERSON_NAME} | Full Stack Developer`,
+    default: `${PERSON_NAME} | Senior Full Stack Developer`,
     template: `%s | ${PERSON_NAME}`,
   },
   description:
-    "Portfolio of Abishek Bose, a Full Stack Developer who builds websites and CRMs for businesses: design, code and launch.",
+    "Portfolio of Abishek Bose, a Senior Full Stack Developer who builds websites and CRMs for businesses: design, code and launch.",
   keywords: [
     "Abishek Bose",
     "Abhishek Bose",
     "Abishek",
+    "Senior Full Stack Developer",
     "Full Stack Developer",
     "Software Developer",
     "React",
@@ -58,9 +59,9 @@ export const metadata = {
   // replaces this one, so none of them claims to be the home page.
   openGraph: {
     ...baseOpenGraph,
-    title: `${PERSON_NAME} | Full Stack Developer`,
+    title: `${PERSON_NAME} | Senior Full Stack Developer`,
     description:
-      "Full Stack Developer passionate about building scalable web applications and solving real-world problems.",
+      "Senior Full Stack Developer passionate about building scalable web applications and solving real-world problems.",
     url: "/",
   },
   // No title or description: Next copies them from each page's openGraph or

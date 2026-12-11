@@ -6,7 +6,7 @@ export const siteConfig = {
   name: "Abishek",
   fullName: "ABISHEK BOSE",
   heroName: "Abishek",
-  title: "Full Stack Developer",
+  title: "Senior Full Stack Developer",
   // The hero's one-line offer to clients: what gets built, and for whom.
   tagline:
     "I build websites and CRMs for businesses. Design, code and launch, all done by me.",
@@ -143,7 +143,7 @@ export const experience = [
     role: "Full Stack Developer",
     company: "Bizotic Technologies",
     companyUrl: "https://www.bizotictech.com/",
-    period: "2026 – Present",
+    period: "2024 – 2026 (Present)",
     description:
       "I design, build and ship the company's client websites and in-house CRMs on my own, from the first screen to deployment.",
     projects: [
