@@ -10,6 +10,11 @@ const nextConfig = {
     // entirely (false).
     browserToTerminal: "error",
   },
+
+  // Short link to the resume. The path must match siteConfig.resumeUrl.
+  async redirects() {
+    return [{ source: "/resume", destination: "/files/Abishek_Bose_Full_Stack_Developer.pdf", permanent: false }];
+  },
 };
 
 export default nextConfig;

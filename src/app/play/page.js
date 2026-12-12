@@ -8,6 +8,7 @@ import SnakeGame from "@/components/SnakeGame";
 import Game2048 from "@/components/Game2048";
 import Minesweeper from "@/components/Minesweeper";
 import { useCursorHover } from "@/lib/CursorContext";
+import { siteConfig } from "@/lib/data";
 import { FRAME, SCORE_LINE, BOARD, BOARD_SIZE, PADS, DPAD_PLACE, DPAD_HEIGHT } from "@/lib/kingsGambit/layout";
 import { isMuted, setMuted, subscribeMuted, getMutedServerSnapshot } from "@/lib/sound";
 
@@ -38,19 +39,26 @@ const ChessGame = dynamic(() => import("@/components/ChessGame"), {
   ),
 });
 
+// "source" is the game's path in the repo; a path without ".js" is a folder.
 const GAMES = [
-  { id: "snake", label: "Snake", Component: SnakeGame },
-  { id: "gambit", label: "King's Gambit", Component: KingsGambit, warm: loadGambit },
-  { id: "chess", label: "Chess", Component: ChessGame },
-  { id: "2048", label: "2048", Component: Game2048 },
-  { id: "minesweeper", label: "Minesweeper", Component: Minesweeper },
+  { id: "snake", label: "Snake", Component: SnakeGame, source: "src/components/SnakeGame.js" },
+  { id: "gambit", label: "King's Gambit", Component: KingsGambit, warm: loadGambit, source: "src/lib/kingsGambit" },
+  { id: "chess", label: "Chess", Component: ChessGame, source: "src/lib/chess" },
+  { id: "2048", label: "2048", Component: Game2048, source: "src/components/Game2048.js" },
+  { id: "minesweeper", label: "Minesweeper", Component: Minesweeper, source: "src/components/Minesweeper.js" },
 ];
+
+// Width of the fade at each edge of the tab row, in px. The chosen tab is
+// scrolled at least this far in, so its label is never drawn faded.
+const TAB_FADE = 48;
 
 export default function PlayPage() {
   const linkHover = useCursorHover("link");
   const [active, setActive] = useState("snake");
   const muted = useSyncExternalStore(subscribeMuted, isMuted, getMutedServerSnapshot);
-  const ActiveComponent = GAMES.find((g) => g.id === active).Component;
+  const activeGame = GAMES.find((g) => g.id === active);
+  const ActiveComponent = activeGame.Component;
+  const sourceUrl = `${siteConfig.repoUrl}/${activeGame.source.endsWith(".js") ? "blob" : "tree"}/master/${activeGame.source}`;
 
   const toggleMute = () => setMuted(!muted);
 
@@ -80,17 +88,26 @@ export default function PlayPage() {
     const row = tabsRef.current;
     const tab = row?.querySelector('[aria-current="true"]');
     if (!row || !tab) return;
-    // Scrolls the row only, never the page, with room for the fades.
-    const pad = 24;
-    const start = tab.offsetLeft - pad;
-    const end = tab.offsetLeft + tab.offsetWidth + pad - row.clientWidth;
+    // Scrolls the row only, never the page, keeping the tab clear of the fades.
+    const start = tab.offsetLeft - TAB_FADE;
+    const end = tab.offsetLeft + tab.offsetWidth + TAB_FADE - row.clientWidth;
     const target = row.scrollLeft > start ? start : row.scrollLeft < end ? end : row.scrollLeft;
     if (target !== row.scrollLeft) row.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
   }, [active]);
-  const tabsMask =
-    more.left || more.right
-      ? `linear-gradient(to right, ${more.left ? "transparent 0, #000 2rem" : "#000 0"}, ${more.right ? "#000 calc(100% - 2rem), transparent 100%" : "#000 100%"})`
-      : undefined;
+  const overflowing = more.left || more.right;
+  // A text arrow beside the tabs, so a phone visitor sees there are more games.
+  // It stays put while the row overflows, so the row's width does not change as
+  // it scrolls.
+  const scrollTabs = () => {
+    const row = tabsRef.current;
+    if (!row) return;
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    if (more.right) row.scrollBy({ left: Math.round(row.clientWidth * 0.7), behavior });
+    else row.scrollTo({ left: 0, behavior });
+  };
+  const tabsMask = overflowing
+    ? `linear-gradient(to right, ${more.left ? `transparent 0, #000 ${TAB_FADE}px` : "#000 0"}, ${more.right ? `#000 calc(100% - ${TAB_FADE}px), transparent 100%` : "#000 100%"})`
+    : undefined;
 
   return (
     <main className="min-h-screen bg-dark text-white">
@@ -149,6 +166,16 @@ export default function PlayPage() {
               </button>
             ))}
           </div>
+          {overflowing && (
+            <button
+              onClick={scrollTabs}
+              {...linkHover}
+              aria-label={more.right ? "Show more games" : "Back to the first games"}
+              className="shrink-0 px-2 py-3 text-sm text-accent-muted hover:text-white transition-colors"
+            >
+              {more.right ? "\u2192" : "\u2190"}
+            </button>
+          )}
           {/* Taller under sm so the tap target matches the tabs */}
           <button
             onClick={toggleMute}
@@ -187,6 +214,19 @@ export default function PlayPage() {
               <ActiveComponent />
             </motion.div>
           </AnimatePresence>
+        </div>
+        {/* Outside the keyed block above so it does not flash on a tab change */}
+        <div className="flex justify-center">
+          <a
+            href={sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`View source of ${activeGame.label} on GitHub (opens in a new tab)`}
+            {...linkHover}
+            className="mt-8 text-xs font-mono uppercase tracking-wider text-accent-muted hover:text-accent transition-colors"
+          >
+            [View source ↗]
+          </a>
         </div>
       </section>
       <Footer />

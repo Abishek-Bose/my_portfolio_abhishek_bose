@@ -17,7 +17,13 @@ export const siteConfig = {
   // contact form with "Call me back" ticked instead.
   bookingUrl: "",
   resumeUrl: "/files/Abishek_Bose_Full_Stack_Developer.pdf",
+  // The site's own source, public on GitHub. The Play page links each game to
+  // its file under this, on the default branch.
+  repoUrl: "https://github.com/Abishek-Bose/my_portfolio_abhishek_bose",
   email: "abishekbose1355@gmail.com",
+  // Shown beside the contact form, as on the resume.
+  location: "Kolkata, India",
+  timezone: "IST (UTC+5:30)",
   // Web3Forms access key for the contact form. It is public by design: it can
   // only deliver to the inbox it was created for, so it is safe in client code.
   // Set it to "" to fall back to opening the visitor's email app.
@@ -67,7 +73,7 @@ export const projects = [
   {
     title: "Talkemo.ai",
     description:
-      "A platform where AI voice agents make and answer phone calls in Hindi and English, with campaigns, transcripts and a live call view. Still in development; I am its primary developer.",
+      "A multi-tenant platform where AI voice agents make and answer phone calls in Hindi and English: a real-time call pipeline, more than 250 API endpoints, 40 screens and over 4,000 automated tests. Still in development; I am its primary developer.",
     // No link: not launched yet. The cover is a title card, not a screenshot.
     url: null,
     image: "/images/projects/talkemo.webp",
@@ -77,7 +83,7 @@ export const projects = [
   {
     title: "Bizotic One",
     description:
-      "A practice-management SaaS for CA, CS, CMA and tax firms: GST filings, invoicing, client CRM, tasks and team management in one workspace.",
+      "A practice-management SaaS for CA, CS, CMA and tax firms: 170 screens, over 200 API routes and 69 database models, covering GST filing tracking, billing, a client CRM and team workspaces.",
     url: "https://www.bizoticone.in/",
     image: "/images/projects/bizotic-one.webp",
   },
@@ -105,6 +111,13 @@ export const projects = [
     url: "https://www.inkosathi.com/",
     image: "/images/projects/inkosathi.webp",
     imagePosition: "center",
+  },
+  {
+    title: "QBox Sciences",
+    description:
+      "Website for a pharmaceutical company: its science-led approach, therapy areas, scientific resources, careers and events.",
+    url: "https://www.qboxsciences.in/",
+    image: "/images/projects/qbox-sciences.webp",
   },
   {
     title: "BlueGrid Innovations",
@@ -140,7 +153,7 @@ export const projects = [
 // solo except Talkemo.ai, whose entry says so.
 export const experience = [
   {
-    role: "Full Stack Developer",
+    role: "Senior Full Stack Developer",
     company: "Bizotic Technologies",
     companyUrl: "https://www.bizotictech.com/",
     period: "2024 – 2026 (Present)",
@@ -150,15 +163,15 @@ export const experience = [
       {
         name: "Talkemo.ai",
         detail:
-          "An AI voice-calling platform, still in development, where I am the primary developer. Voice agents make and answer calls in Hindi and English, backed by campaigns, transcripts, a knowledge base, billing and a superadmin console.",
-        tech: ["Next.js 16", "React 19", "TypeScript", "Python", "FastAPI", "PostgreSQL", "Twilio", "AWS"],
+          "An AI voice-calling platform, still in development, where I am the primary developer. Voice agents make and answer calls in Hindi and English through a real-time pipeline (Twilio, speech-to-text, an LLM and text-to-speech). It has more than 250 API endpoints, 40 screens and over 4,000 automated backend tests, with campaigns, transcripts, a knowledge base, billing and a superadmin console.",
+        tech: ["Next.js 16", "React 19", "TypeScript", "Python", "FastAPI", "PostgreSQL", "pgvector", "Twilio", "AWS"],
         url: null,
       },
       {
         name: "Bizotic One",
         detail:
           "Practice-management software for CA, CS, CMA and tax firms: GST filings, invoicing, client CRM, tasks and team management in one workspace. It has 170 screens, over 200 API routes and 69 database models, with separate dashboards for Admin, BDM, Leader and Member.",
-        tech: ["Next.js 16", "React 19", "Prisma 7", "PostgreSQL", "Tailwind CSS 4", "AWS S3", "AWS SES", "JWT Auth", "Recharts"],
+        tech: ["Next.js 16", "React 19", "Prisma 7", "PostgreSQL", "Tailwind CSS 4", "AWS S3", "AWS CloudFront", "AWS SES", "JWT Auth", "Recharts"],
         url: "https://www.bizoticone.in/",
       },
       {

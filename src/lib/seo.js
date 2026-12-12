@@ -11,6 +11,10 @@ export const PERSON_NAME = "Abishek Bose";
 // under src/app, add it here too, or the sitemap will not tell Google about it.
 export const PUBLIC_PATHS = ["/", "/about-me", "/play"];
 
+// The date the pages' content last changed. Bump it whenever page text
+// changes, so the sitemap's lastmod stays honest.
+export const SITE_UPDATED = "2026-12-12";
+
 // openGraph fields every page shares.
 export const baseOpenGraph = {
   siteName: PERSON_NAME,
@@ -43,6 +47,11 @@ export const personJsonLd = {
   alternateName: "Abhishek Bose",
   jobTitle: siteConfig.title,
   url: siteConfig.siteUrl,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Kolkata",
+    addressCountry: "IN",
+  },
   sameAs: Object.values(siteConfig.socials),
 };
 

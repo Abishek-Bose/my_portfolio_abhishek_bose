@@ -1,7 +1,11 @@
-import { PUBLIC_PATHS, absoluteUrl } from "@/lib/seo";
+import { PUBLIC_PATHS, SITE_UPDATED, absoluteUrl } from "@/lib/seo";
 
-// No lastModified, changeFrequency or priority: Google ignores the last two,
-// and a build-time lastModified would claim every page changed on each deploy.
+// lastModified is a hand-kept date, not the build time, so it only moves when
+// the content does. A build-time value would claim every page changed on each
+// deploy. changeFrequency and priority are left out: Google ignores them.
 export default function sitemap() {
-  return PUBLIC_PATHS.map((path) => ({ url: absoluteUrl(path) }));
+  return PUBLIC_PATHS.map((path) => ({
+    url: absoluteUrl(path),
+    lastModified: SITE_UPDATED,
+  }));
 }

@@ -133,6 +133,24 @@ export default function ContactSection() {
   const [result, setResult] = useState(null);
   const [sending, setSending] = useState(false);
 
+  // null, "copied" or "failed"; resets itself after 2 seconds.
+  const [copyStatus, setCopyStatus] = useState(null);
+  const copyTimerRef = useRef(null);
+  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
+
+  const copyEmail = async () => {
+    let status = "copied";
+    try {
+      await navigator.clipboard.writeText(siteConfig.email);
+    } catch {
+      // Missing API (insecure origin) or a denied permission.
+      status = "failed";
+    }
+    setCopyStatus(status);
+    clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => setCopyStatus(null), 2000);
+  };
+
   // Drop an in-flight request if the section unmounts.
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -263,6 +281,7 @@ export default function ContactSection() {
         {/* Explicit grid-cols-1 (minmax(0,1fr)): an implicit auto column would
             grow to the form's min-content width and overflow phones. */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+          <div>
           <RevealBlock>
             <h2 className="text-display font-medium leading-tight text-white">
               {/* nowrap keeps the mark glued to "Let's", so it never starts a
@@ -295,6 +314,55 @@ export default function ContactSection() {
               </span>
             </h2>
           </RevealBlock>
+
+          {/* Direct details, for visitors who would rather not use the form. */}
+          <motion.dl
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={revealViewport(0.2)}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="mt-10 lg:mt-14 space-y-6"
+          >
+            <div>
+              <dt className="text-xs uppercase tracking-widest text-accent-muted mb-2">
+                Email
+              </dt>
+              <dd className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <a
+                  href={`mailto:${siteConfig.email}`}
+                  {...linkHover}
+                  className="text-base lg:text-lg text-white break-all hover:text-accent transition-colors"
+                >
+                  {siteConfig.email}
+                </a>
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  {...linkHover}
+                  className="text-xs uppercase tracking-wider text-accent-muted hover:text-accent transition-colors touch-ui:min-h-11"
+                >
+                  {/* Live region exists before its text changes, so the new
+                      status is announced. */}
+                  <span aria-live="polite">
+                    {copyStatus === "copied"
+                      ? "[Copied]"
+                      : copyStatus === "failed"
+                        ? "[Copy failed]"
+                        : "[Copy]"}
+                  </span>
+                </button>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs uppercase tracking-widest text-accent-muted mb-2">
+                Based in
+              </dt>
+              <dd className="text-base lg:text-lg text-white">
+                {`${siteConfig.location} · ${siteConfig.timezone}`}
+              </dd>
+            </div>
+          </motion.dl>
+          </div>
 
           <motion.form
             onSubmit={handleSubmit}
